@@ -9,7 +9,27 @@
 
 ---
 
-## v1.5.0 — 2026-12-01 *(latest)*
+## Web platform update — 2026-12-02 *(latest — Instant Pay checkout)*
+
+### ⚡ Instant Pay — automatic plan upgrades
+- Upgrading is now a **real payment flow**: pick a plan on the dashboard, tap **Upgrade**, and the **Instant Pay checkout** opens with bKash / Nagad options.
+- Send the exact amount to the shown wallet number — the moment the payment SMS is verified on the receiving device, **the plan activates automatically**. No request forms, no waiting for manual approval.
+- A live receipt (amount, reference, countdown) is shown while verification runs, and the checkout flips to **"Plan activated"** on its own.
+
+### 🧹 Support & password policy
+- The **Support PIN is now strictly an account identifier** — it locates your account when you contact customer care. It is not a password and never grants access.
+- The Telegram bot's self-service **password reset command is removed**. To reset a password, contact the support team on [@paypilot0bot](https://t.me/paypilot0bot) with your Support PIN — an agent will verify your account and help you set a new password.
+- The "Forgot password?" panel on the login page is updated accordingly.
+
+### 🎨 Dashboard polish
+- **Plan catalog** cards redesigned — clean price/duration/limits hierarchy, no text clipping.
+- **Accounts** management: structured card grid with status & plan badges, Support-PIN chips, quick actions, and filter chips (All / Active / Suspended / Paid / Free / No password / Google) plus bulk suspend/activate/delete.
+- **Profile**: name, username, business name and Support PIN arranged in a clean grid; Telegram notification card no longer clips text.
+- **Owner settings**: new **Payment gateway** panel — configure bKash / Nagad receiver wallets and the payment window; plan payments appear in a **Payments** list with an owner-side "Mark paid" fallback.
+
+---
+
+## v1.5.0 — 2026-12-01
 
 ### 🇬🇧 Full English experience
 - The entire app UI is now **professional English** — dashboard, license screen, notifications, dialogs, alerts and the in-app Terms (v3.0).
