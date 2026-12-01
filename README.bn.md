@@ -36,6 +36,21 @@ PayPilot হলো বাংলাদেশের অনলাইন ব্য�
 
 ---
 
+## PayPilot প্ল্যাটফর্ম
+
+| অংশ | ঠিকানা | কাজ |
+|------|--------|-----|
+| **ওয়েব ড্যাশবোর্ড** | [paypilot.crxmod.top](https://paypilot.crxmod.top) | Wallet, লেনদেন, প্ল্যান ও অ্যাকাউন্ট ম্যানেজমেন্ট — **Google** অথবা **ইমেইল + পাসওয়ার্ড** দিয়ে লগইন |
+| **Android অ্যাপ** | [Releases](https://github.com/A2MBD3/PayPilot/releases/latest) | রিসিভ ফোনে বসে পেমেন্ট SMS তাৎক্ষণিক সার্ভারে পাঠায় (WebSocket, ব্যাটারি-বান্ধব) |
+| **Verification API** | [docs/API.bn.md](docs/API.bn.md) | এক কলে TrxID ভেরিফাই + একবারের ক্লেইম |
+| **কাস্টমার কেয়ার** | [t.me/paypilot0bot](https://t.me/paypilot0bot) | Telegram সাপোর্ট ডেস্ক — ড্যাশবোর্ডের Me → Support থেকে **Support PIN** দিয়ে যোগাযোগ |
+
+**প্ল্যানসমূহ:** প্রতিটি অ্যাকাউন্ট একটি প্ল্যানে চলে — **Free** (২টি wallet), **Starter** (৫টি wallet, ২৯৯৳/মাস), **Pro** (১৫টি wallet, ৭৯৯৳/মাস), **Business** (৫০টি wallet, ১৯৯৯৳/মাস)। ড্যাশবোর্ডের **Plans** ট্যাব থেকে যখন খুশি আপগ্রেড করুন।
+
+**পাসওয়ার্ড ভুলে গেছেন?** [@paypilot0bot](https://t.me/paypilot0bot) বটের মাধ্যমে নিজেই রিসেট করুন — সাপোর্টের অপেক্ষা নেই।
+
+---
+
 ## কিভাবে কাজ করে
 
 ```
@@ -87,6 +102,7 @@ PayPilot একটি **লাইসেন্সভিত্তিক** পণ�
 
 | | |
 |--|--|
+| **সাপোর্ট বট** | [t.me/paypilot0bot](https://t.me/paypilot0bot) — দ্রুততম, Support PIN ব্যবহার করুন |
 | **ইমেইল** | [aam.abdullah1@hotmail.com](mailto:aam.abdullah1@hotmail.com) |
 | **টেলিগ্রাম** | [t.me/a2mbd3](https://t.me/a2mbd3) |
 | **ফেসবুক** | [facebook.com/a2mbd3](https://facebook.com/a2mbd3) |

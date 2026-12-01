@@ -36,6 +36,19 @@ PayPilot answers in one secure API call — so you can complete the order automa
 
 ---
 
+## The PayPilot platform
+
+| Piece | Where | What it does |
+|-------|-------|--------------|
+| **Web dashboard** | [paypilot.crxmod.top](https://paypilot.crxmod.top) | Manage wallets, transactions, plan and account — sign in with **Google** or **email + password** |
+| **Android app** | [Releases](https://github.com/A2MBD3/PayPilot/releases/latest) | Sits on your receiving phone, forwards payment SMS to the server instantly (WebSocket, battery-friendly) |
+| **Verification API** | [docs/API.md](docs/API.md) | One server-to-server call: verify + one-time claim a TrxID |
+| **Customer care** | [t.me/paypilot0bot](https://t.me/paypilot0bot) | Telegram support desk — sign in with your **Support PIN** from Me → Support |
+
+**Plans:** every account runs on a plan — **Free** (2 wallets), **Starter** (5 wallets, 299৳/mo), **Pro** (15 wallets, 799৳/mo), **Business** (50 wallets, 1999৳/mo). Upgrade anytime from **Plans** in the dashboard.
+
+**Forgot your password?** Reset it yourself through the [@paypilot0bot](https://t.me/paypilot0bot) Telegram bot — no waiting for support.
+
 ## How it works
 
 ```
@@ -87,12 +100,11 @@ See also: [License](docs/License.md) · [Terms](PayPilot_TC.md)
 
 | | |
 |--|--|
+| **Support bot** | [t.me/paypilot0bot](https://t.me/paypilot0bot) — fastest, use your Support PIN |
 | **Email** | [aam.abdullah1@hotmail.com](mailto:aam.abdullah1@hotmail.com) |
 | **Telegram** | [t.me/a2mbd3](https://t.me/a2mbd3) |
 | **Facebook** | [facebook.com/a2mbd3](https://facebook.com/a2mbd3) |
 | **GitHub** | [github.com/A2MBD3](https://github.com/A2MBD3) |
-
-For license and access, message any of the channels above.
 
 ---
 

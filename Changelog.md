@@ -9,7 +9,44 @@
 
 ---
 
-## v1.3.0 — ২০২৬-১১-০৪ *(সর্বশেষ / latest)*
+## v1.5.0 — 2026-12-01 *(latest)*
+
+### 🇬🇧 Full English experience
+- The entire app UI is now **professional English** — dashboard, license screen, notifications, dialogs, alerts and the in-app Terms (v3.0).
+- The online Terms & Privacy document (this repo, `PayPilot_TC.md`) is rewritten in English and covers the new platform features (plans, Support PIN, Google sign-in, Telegram support).
+
+### 🎨 New brand icon
+- Fresh **paper-plane brand mark** on the Aurora indigo→violet gradient — cleaner, centered and crisp at every size on the launcher.
+- In-app logo updated to match.
+
+### 🧹 License screen simplified
+- The **"Apply for license"** button is retired — activation is now a single clean step: paste your license key and activate.
+- Licenses are issued from the owner dashboard / support channels.
+
+### 🌐 Platform behind this release (web, paypilot.crxmod.top)
+- **Continue with Google** + email/username-password sign-in.
+- **Plans**: Free, Starter (299৳), Pro (799৳), Business (1999৳) — with wallet/device limits and subscription expiry.
+- **Support PIN** on every account — contact customer care via [@paypilot0bot](https://t.me/paypilot0bot).
+- Password reset through the Telegram bot; owner-grade admin controls with per-account impersonation.
+
+*(v1.5.0 — English UI everywhere, new brand icon, license-apply flow removed. Web platform: Google login, plans, Support PIN support desk.)*
+
+---
+
+## v1.4.0 — 2026-11-28
+
+### 🚚 cPanel migration
+- Server moved to **auth.crxmod.top** (endpoints inside the app are encrypted, no config change needed on your side).
+- Web dashboard now lives at **paypilot.crxmod.top**.
+
+### 🎨 Aurora UI redesign
+- New gradient hero card, refined day/night palette, polished buttons and cards across the app.
+
+*(v1.4.0 — cPanel migration + Aurora UI redesign. Same signature — installs over v1.3.0.)*
+
+---
+
+## v1.3.0 — ২০২৬-১১-০৪
 
 ### ⚡ সবচেয়ে বড় পরিবর্তন — এখন সর্বদা-সংযুক্ত WebSocket
 - আগে অ্যাপ **প্রতি ৫ সেকেন্ডে** HTTP পিং পাঠাত — এখন সার্ভারের সাথে **একটি স্থায়ী

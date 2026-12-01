@@ -1,61 +1,101 @@
-# PayPilot — শর্তাবলী ও গোপনীয়তা নীতি
+# PayPilot — Terms of Service & Privacy Policy
 
-**সর্বশেষ হালনাগাদ: 2026-09-08 · সংস্করণ 2.0**
+**Last updated: 2026-12-01 · Version 3.0**
 
-PayPilot ব্যবহার করার আগে নিচের প্রতিটি শর্ত মনোযোগ দিয়ে পড়ুন। অ্যাপে "আমি সম্মত" চাপলে আপনি এই সব শর্তে আইনত বাধ্য হচ্ছেন।
-
----
-
-## ১. PayPilot পরিচিতি
-
-PayPilot হলো মার্চেন্টদের জন্য তৈরি একটি পেমেন্ট নোটিফিকেশন এজেন্ট। যারা বিকাশ, নগদ, রকেটের মতো মোবাইল ফিন্যান্সিয়াল সার্ভিস (MFS) দিয়ে পেমেন্ট গ্রহণ করেন, তাদের ফোনে আসা পেমেন্ট এসএমএস স্বয়ংক্রিয়ভাবে PayPilot সার্ভারে পৌঁছে দেয়, যাতে আপনার ব্যবসার অ্যাডমিন প্যানেলে লেনদেন তাৎক্ষণিকভাবে যাচাই ও হিসাব করা যায়। এই অ্যাপটি শুধুমাত্র অনুমতিপ্রাপ্ত মার্চেন্টের লাইসেন্স কী দিয়ে চালু করা যায়।
-
-## ২. এসএমএস সংগ্রহ ও প্রেরণ
-
-- মনিটরিং চালু থাকা অবস্থায় অ্যাপটি এই ডিভাইসে আসা **সকল ইনকামিং এসএমএস** ক্যাপচার করে — পেমেন্ট কনফার্মেশন, OTP, প্রমোশনাল বা ব্যক্তিগত বার্তা — সবকিছুই।
-- বার্তাগুলো সুরক্ষিত এনক্রিপ্টেড চ্যানেল দিয়ে PayPilot-এর অফিসিয়াল সার্ভারে পাঠানো হয়।
-- পেমেন্ট যাচাই ও হিসাব সার্ভার সাইডে সম্পন্ন হয়।
-- কোন সিমে বার্তা এসেছে সেই তথ্য শুধু আপনার ওয়ালেট মিলানোর জন্য ব্যবহার হয়।
-
-## ৩. ফোন/সিম নম্বর তথ্য
-
-সঠিক ওয়ালেট ম্যাচিংয়ের জন্য অ্যাপটি ডিভাইসের সিম নম্বর স্বয়ংক্রিয়ভাবে শনাক্ত করার চেষ্টা করে, যার জন্য ফোন-সম্পর্কিত অনুমতি (Phone permission) প্রয়োজন। স্বয়ংক্রিয় শনাক্তকরণ ব্যর্থ হলে আপনি নিজে সিম স্লট নির্বাচন করতে পারবেন। ভুল স্লট নির্বাচন করা হলে অ্যাপ নোটিফিকেশনের মাধ্যমে আপনাকে সতর্ক করবে। আপনার সিম নম্বর শুধু আপনার নিজের অ্যাকাউন্টে ওয়ালেট ম্যাচিংয়ের জন্য ব্যবহৃত হয়।
-
-## ৪. ডেটা সংরক্ষণ ও গোপনীয়তা
-
-- পেমেন্ট-সম্পর্কিত এসএমএস সার্ভারে আপনার লেনদেন ইতিহাসের অংশ হিসেবে সংরক্ষিত থাকে।
-- **পেমেন্ট-বহির্ভূত এসএমএস সার্ভারে সাময়িকভাবে রাখা হয়, তারপর স্বয়ংক্রিয়ভাবে মুছে ফেলা হয়।**
-- আমরা আপনার এসএমএস ডেটা কোনো তৃতীয় পক্ষকে বিক্রি বা শেয়ার করি না।
-- ডিভাইসে সংরক্ষিত সংবেদনশীল তথ্য এনক্রিপ্টেড থাকে; অন্য অ্যাপ সেগুলো পড়তে পারে না।
-
-## ৫. ব্যাকগ্রাউন্ড সার্ভিস ও নোটিফিকেশন
-
-- চালু থাকা অবস্থায় PayPilot একটি দৃশ্যমান ফোরগ্রাউন্ড সার্ভিস চালায় যাতে ব্যাকগ্রাউন্ডে মনিটরিং চালু থাকে এবং সার্ভার সংযোগ পরীক্ষা করা যায়।
-- নোটিফিকেশন বারে একটি **সংক্ষিপ্ত, সবসময় চালু নোটিফিকেশন** থাকে যা জানায় সার্ভিস ও সার্ভার সংযোগ চালু আছে — এটি Android-এর নীতি অনুযায়ী বাধ্যতামূলক এবং এটি লুকানো সম্ভব নয়।
-- সার্ভারের সাথে সংযোগে সমস্যা হলে সঙ্গে সঙ্গে নোটিফিকেশন পাঠানো হয়; টানা ৫ বার সংযোগ ব্যর্থ হলে সর্বোচ্চ অগ্রাধিকারে অ্যালার্ট দেওয়া হয়। লাইসেন্স বাতিল বা অন্যান্য সমস্যার ক্ষেত্রেও নোটিফিকেশন আসে।
-- Android 13+ এ নোটিফিকেশন দেখাতে আপনার স্পষ্ট অনুমতি প্রয়োজন; অনুমতি না দিলে সার্ভিস চলবে, কিন্তু অ্যালার্ট পাবেন না।
-
-## ৬. রিবুটে অটো-স্টার্ট ও ব্যাটারি
-
-- আপনি একবার মনিটরিং চালু করলে ফোন রিস্টার্ট হলে সার্ভিস স্বয়ংক্রিয়ভাবে পুনরায় চালু হয় (এটি শুধু তখনই হয় যখন আপনি নিজে সার্ভিস চালু রেখেছেন)।
-- নিরবচ্ছিন্ন হার্টবিট ও তাৎক্ষণিক ডেলিভারির জন্য অ্যাপটি ব্যাটারি অপটিমাইজেশন থেকে অব্যাহতি চাইবে। অব্যাহতি না দিলে অ্যাগ্রেসিভ ব্যাটারি সেভার বার্তা পাঠাতে দেরি করাতে পারে বা ডিভাইসকে অফলাইন দেখাতে পারে।
-
-## ৭. লাইসেন্স কী-এর গোপনীয়তা
-
-আপনার লাইসেন্স কী এই ডিভাইসকে আপনার মার্চেন্ট অ্যাকাউন্টের সাথে যুক্ত করে। **এটি গোপন রাখুন** — কী যার হাতে, সে আপনার ডিভাইস নকল করে আপনার পেমেন্ট ডেটা পেতে পারে। কী ডিভাইসে এনক্রিপ্ট করা অবস্থায় থাকে; এটি শেয়ার, স্ক্রিনশট বা অন্য অ্যাপে পেস্ট করবেন না। লিক সন্দেহ হলে সাথে সাথে PayPilot অ্যাডমিন প্যানেল থেকে লাইসেন্স রিজেনারেট করুন (পুরোনো কী সাথে সাথে বাতিল হয়ে যাবে)।
-
-## ৮. ডিভাইস বাইন্ডিং
-
-অ্যাপটি একটি স্থায়ী ডিভাইস আইডেন্টিফায়ার তৈরি করে এবং লাইসেন্স সেটার সাথে যাচাই করে। কী শেয়ার, টেম্পারিং বা অপব্যবহার পেলে পূর্ব-নোটিশ ছাড়াই লাইসেন্স বাতিল করা হতে পারে।
-
-## ৯. আপডেট
-
-প্রতিবার কোল্ড স্টার্টে অ্যাপটি একটি পাবলিক ম্যানিফেস্ট থেকে নতুন ভার্সন চেক করে। "must" আপডেট ইনস্টল না করা পর্যন্ত অ্যাপ ব্যবহার বন্ধ থাকতে পারে; "optional" আপডেট পরামর্শ হিসেবে দেখানো হয়। স্বাক্ষর (signature) পরিবর্তন হলে পুরোনো ইনস্টলের উপর আপডেট ইনস্টল হবে না — আগে আনইনস্টল করে নতুন ভার্সন ইনস্টল করতে হবে।
-
-## ১০. সেবা বন্ধ ও দায়সীমা
-
-লাইসেন্স নিষ্ক্রিয়/বাতিল হলে আপনার অ্যাক্সেস শেষ হয়ে যায়। PayPilot "as is" ভিত্তিতে দেওয়া; বার্তা মিস হওয়া, ডেলিভারিতে বিলম্ব বা নেটওয়ার্ক/ডিভাইসজনিত সমস্যায় সৃষ্ট ক্ষতির জন্য Team-CRX দায়ী নয়। আমরা প্রয়োজনে এই শর্তাবলী হালনাগাদ করতে পারি; আপডেটের পরেও অ্যাপ ব্যবহারের অর্থ নতুন শর্তে সম্মতি।
+Please read every term below carefully before using PayPilot. By pressing "I agree" in the app — or by continuing to use the PayPilot website at [paypilot.crxmod.top](https://paypilot.crxmod.top) — you accept these terms legally.
 
 ---
 
-**"আমি সম্মত" চাপলে আপনি উপরের সব শর্ত পড়ে বুঝে মেনে নিচ্ছেন।**
+## 1. About PayPilot
+
+PayPilot is a payment verification and notification platform for merchants who accept payments through mobile financial services (MFS) such as **bKash, Nagad and Rocket**. The PayPilot app forwards payment SMS arriving on your phone to the PayPilot server automatically, so transactions are verified and accounted in your merchant dashboard in real time.
+
+The platform consists of:
+
+- **PayPilot app (Android)** — runs on your receiving phone, forwards incoming SMS to the server over an encrypted channel.
+- **PayPilot web dashboard** — [paypilot.crxmod.top](https://paypilot.crxmod.top), where you manage wallets, transactions, your plan and your account.
+- **PayPilot API** — lets your own website verify a transaction ID with a single secure server-to-server call.
+
+Only licensed merchant accounts can activate the app and use the service.
+
+## 2. Accounts and sign-in
+
+- The web dashboard supports two sign-in methods: **Google sign-in** and **email / username + password**.
+- Google-created accounts can set a password later from **Me → Security** in the dashboard.
+- Password resets are handled through the official Telegram bot **[@paypilot0bot](https://t.me/paypilot0bot)**. Never share your passwords or license keys with anyone claiming to be support — support never asks for them.
+
+## 3. SMS collection and forwarding
+
+- While monitoring is enabled the app captures **all incoming SMS** on the device — payment confirmations, OTPs, promotional and personal messages.
+- Messages are sent to the official PayPilot server through an encrypted channel.
+- Payment parsing, verification and accounting happen entirely on the server — nothing is parsed on the device.
+- SIM slot / SIM number information is used only to match the message to the correct wallet on your account.
+
+## 4. SIM / phone number information
+
+To match payments to the right wallet, the app tries to detect the SIM numbers automatically, which requires the phone permission. If detection fails you can pick the SIM slot manually, and the app will warn you if it suspects a wrong selection. Your SIM number is used solely for wallet matching on your own account.
+
+## 5. Data retention and privacy
+
+- Payment-related SMS are stored as part of your transaction history.
+- **Non-payment SMS are stored temporarily on the server and deleted automatically** (roughly 24 hours).
+- We never sell or share your SMS data with third parties.
+- Sensitive data on the device is stored encrypted (AES-256); other apps cannot read it.
+- Support conversations through the Telegram bot are kept for quality purposes and can be deleted on request.
+
+## 6. Plans, billing and subscriptions
+
+- Every account has a **plan**: Free, Starter, Pro or Business. Plans define limits such as the maximum number of connected wallets and devices.
+- Plan upgrades are requested from the dashboard (**Plans → Request upgrade**) and become active after payment is confirmed by the PayPilot owner.
+- Paid plans are subscription-based for the displayed duration. Downgrade to Free happens automatically on expiry; your data is kept.
+- Abuse of the service (fake transactions, licence sharing, attempts to bypass limits) can lead to suspension without refund.
+
+## 7. Support PIN and customer care
+
+- Every account gets a unique **Support PIN** (Me → Support in the dashboard).
+- Contact customer care by sending your Support PIN to **[@paypilot0bot](https://t.me/paypilot0bot)** on Telegram — this connects you with the PayPilot team securely.
+- The PIN proves your identity to support; treat it like a password.
+
+## 8. Background service and notifications
+
+- While enabled, PayPilot runs a visible foreground service so monitoring and the server connection stay alive in the background.
+- The notification bar shows a small permanent notification while the service runs — this is required by Android policy and cannot be hidden.
+- Connection problems raise immediate notifications; after 5 consecutive failures the alert is posted at maximum priority. License problems also raise alerts.
+- On Android 13+ showing notifications requires your explicit permission; without it the service runs but you will not receive alerts.
+
+## 9. Auto-start after reboot and battery
+
+- If you leave monitoring on, the service restarts automatically after a phone reboot.
+- For uninterrupted service the app requests a **battery optimization exemption**. Without it, battery savers may delay message delivery or show the device as offline.
+
+## 10. License and device binding
+
+- The app is activated with a **license key** issued per merchant account.
+- The app generates a permanent device ID bound to the license. Sharing keys, reinstalling on unauthorized devices or abusing the license can cause it to be revoked.
+- Regenerating a license immediately revokes the previous key.
+- API tokens authorize your server to call the verification API. Keep them server-side only — never in frontend code or public repositories.
+
+## 11. Updates
+
+- The app checks for updates at cold start and offers them through the built-in updater (update metadata is served from this repository's `PayPilot.json`).
+- An update marked **"must"** blocks the app until installed.
+- If the signing certificate changes you must uninstall the old version before installing the new one.
+
+## 12. Limitation of liability
+
+- When a license is deactivated, access to the service ends.
+- PayPilot is provided **"as is"**. Team-CRX / PayPilot is not liable for missed, delayed or undelivered messages, network problems, or business losses arising from such interruptions.
+- These terms may be updated; the live online copy always applies. Continuing to use PayPilot after an update means accepting the new terms.
+
+## 13. Contact
+
+| Channel | Address |
+|---|---|
+| **Support bot (customer care)** | [t.me/paypilot0bot](https://t.me/paypilot0bot) |
+| **Telegram** | [t.me/a2mbd3](https://t.me/a2mbd3) |
+| **Email** | aam.abdullah1@hotmail.com |
+| **Website** | [paypilot.crxmod.top](https://paypilot.crxmod.top) |
+
+---
+
+*© PayPilot / Team CRX — Proprietary software. Version 3.0 of these terms supersedes all previous versions.*

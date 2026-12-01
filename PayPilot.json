@@ -1,10 +1,10 @@
 {
-  "version": "1.4.0",
-  "versionCode": 9,
+  "version": "1.5.0",
+  "versionCode": 10,
   "updateType": "optional",
-  "changelog": "v1.4.0 — cPanel মাইগ্রেশন + Aurora UI রিডিজাইন: নতুন গ্রেডিয়েন্ট হিরো কার্ড, ডে/নাইট নতুন প্যালেট, রিফাইন্ড বাটন ও কার্ড। সার্ভার এখন auth.crxmod.top।",
+  "changelog": "v1.5.0 — Full English UI, new logo, plans & support PIN era: the app now speaks English end-to-end, gets a cleaner paper-plane brand icon, and the License Application button is retired (activate with your key only). Web dashboard: Google sign-in, Free/Paid plans, Support PIN customer care via @paypilot0bot.",
   "changelogUrl": "https://raw.githubusercontent.com/A2MBD3/PayPilot/main/Changelog.md",
-  "apkUrl": "https://github.com/A2MBD3/PayPilot/releases/download/v1.4.0/PayPilot-v1.4.0.apk",
+  "apkUrl": "https://github.com/A2MBD3/PayPilot/releases/download/v1.5.0/PayPilot-v1.5.0.apk",
   "minUninstallFirst": false,
-  "notes": "cPanel migration (auth.crxmod.top), Aurora UI redesign (hero cards, day/night palette, refined buttons), same signature — installs over v1.3.0"
+  "notes": "English UI (v3.0 terms), refreshed brand icon, removed license-application flow, same signature — installs over v1.4.0"
 }
