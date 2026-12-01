@@ -471,3 +471,34 @@ curl -sS -X POST 'https://paypilot-5p9t.onrender.com/api/v1/status/devices' \
 **Removed:** `can_accept_payments` — your server chooses the offline threshold (e.g. reject if `device_seconds_ago > 120`).
 
 **Related (verify):** payments older than **6 hours** return `TOO_OLD` with `review_required` (not auto-expired). Default `max_age_minutes` on verify is **360**.
+
+---
+
+## Instant Pay — plan purchase (dashboard feature)
+
+Merchants upgrade their plan directly from the dashboard — no manual approval.
+This is what powers the **Upgrade plan → Instant Pay checkout** in the web
+dashboard; you normally never call these by hand.
+
+| Endpoint | Auth | Purpose |
+|----------|------|---------|
+| `GET /api/v1/portal/payment-methods` | merchant JWT | Enabled gateway methods (bKash / Nagad receiver numbers) |
+| `POST /api/v1/portal/plan-orders` | merchant JWT | Create a purchase order `{plan_code, method, sender_number}` |
+| `POST /api/v1/portal/plan-orders/:id/confirm` | merchant JWT | "I have sent the money" → verification window starts |
+| `GET /api/v1/portal/plan-orders/current` | merchant JWT | Poll while the checkout is open (pending / verifying / paid) |
+| `POST /api/v1/portal/plan-orders/:id/cancel` | merchant JWT | Cancel an unpaid order |
+| `GET /api/v1/admin/payment-gateway` | owner | Gateway settings + gateway account status |
+| `PATCH /api/v1/admin/payment-gateway` | owner | Configure bKash / Nagad receiver wallets, payment window |
+| `GET /api/v1/admin/plan-orders` | owner | All plan payments |
+| `POST /api/v1/admin/plan-orders/:id/complete` | owner | Manual fallback: mark paid + activate |
+
+**How auto-verification works**
+
+1. The owner configures receiver wallets in **Me → Payment gateway**.
+2. A merchant creates an order — the order pins the plan price, the chosen
+   method and the sender wallet number.
+3. The payment SMS that lands on the receiving phone is parsed by the same
+   engine as merchant payments; when its provider + amount + sender + receiver
+   match an open order (each TrxID completes at most one order), the order is
+   marked **paid** and the plan is activated immediately.
+4. Unpaid orders expire after the configured payment window (default 45 min).
