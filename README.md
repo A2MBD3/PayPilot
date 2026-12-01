@@ -43,11 +43,11 @@ PayPilot answers in one secure API call — so you can complete the order automa
 | **Web dashboard** | [paypilot.crxmod.top](https://paypilot.crxmod.top) | Manage wallets, transactions, plan and account — sign in with **Google** or **email + password** |
 | **Android app** | [Releases](https://github.com/A2MBD3/PayPilot/releases/latest) | Sits on your receiving phone, forwards payment SMS to the server instantly (WebSocket, battery-friendly) |
 | **Verification API** | [docs/API.md](docs/API.md) | One server-to-server call: verify + one-time claim a TrxID |
-| **Customer care** | [t.me/paypilot0bot](https://t.me/paypilot0bot) | Telegram support desk — sign in with your **Support PIN** from Me → Support |
+| **Customer care** | [t.me/paypilot0bot](https://t.me/paypilot0bot) | Telegram support desk — identify yourself with your **Support PIN** from Me → Support |
 
-**Plans:** every account runs on a plan — **Free** (2 wallets), **Starter** (5 wallets, 299৳/mo), **Pro** (15 wallets, 799৳/mo), **Business** (50 wallets, 1999৳/mo). Upgrade anytime from **Plans** in the dashboard.
+**Plans & Instant Pay:** every account runs on a plan — **Free**, **Starter** (299৳/mo), **Pro** (799৳/mo), **Business** (1999৳/mo), each with wallet & device limits. Tap **Upgrade plan** in the dashboard, pay with **bKash or Nagad**, and your plan is **activated automatically** the moment the payment SMS is verified — no waiting for manual approval.
 
-**Forgot your password?** Reset it yourself through the [@paypilot0bot](https://t.me/paypilot0bot) Telegram bot — no waiting for support.
+**Forgot your password?** Contact the support team at [@paypilot0bot](https://t.me/paypilot0bot) with your **Support PIN** — a support agent will verify your account and help you set a new password. Your Support PIN only **identifies** your account to customer care; it is not a password and never grants access.
 
 ## How it works
 
