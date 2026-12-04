@@ -9,7 +9,23 @@
 
 ---
 
-## v1.7.0 — 2026-12-05 *(latest)*
+## v1.8.0 — 2026-12-05 *(latest)*
+
+### 🖥 Smarter web sign-in — see what you approve
+- The browser page that connects the app is now a clean **two-step flow**: if you are **not signed in yet**, you get the **standard login screen first** (email/username + password, or Continue with Google) — no more mixed buttons and code boxes. The approve controls appear only **after** sign-in.
+- The **confirmation window** now shows your **account profile** (avatar, name, email, plan) and the **device info** (device model, Android version, app version) before you decide — plus the pairing code so you can match it with the one shown in your app.
+- **Approve device / Deny**: Approve signs the app in by itself (it was polling silently in the background) and hands you back to the app; Deny ends the request — the app shows a **“Login rejected”** toast.
+- Expired or already-approved links now show a clear **“Request expired”** screen instead of confusing empty dashes.
+
+### 🔧 Behind the scenes
+- The app sends its **device profile** with the pairing request (backend v1.23.0 adds `/auth/pair/info`) — that is what fills the confirmation window.
+- A dead pairing request now resets the app UI **instantly** instead of spinning for up to 10 minutes.
+- No license key anywhere in the sign-in flow (the license tab was fully removed in v1.7.0 — nothing license-related remains on the auth screen).
+- Same release signature — installs directly over v1.7.0 / v1.6.0, no uninstall needed.
+
+---
+
+## v1.7.0 — 2026-12-05
 
 ### 🔌 Connection FIXED
 - The dashboard no longer hangs on **"Connecting…"** — the root cause was the transport: the app talked **WebSocket**, and the server's web-server bridge (LiteSpeed + PHP) cannot pass a WebSocket upgrade through. v1.7.0 switches to a **plain HTTPS heartbeat every 15 seconds** (`/device/ping`) with SMS uploads over HTTPS (`/device/sms`) — the exact same cadence and behaviour, now working through the live server path. The status hero shows **Live** as soon as the first heartbeat succeeds.

@@ -1,10 +1,10 @@
 {
-  "version": "1.7.0",
-  "versionCode": 12,
+  "version": "1.8.0",
+  "versionCode": 13,
   "updateType": "recommended",
-  "changelog": "v1.7.0 — connection FIXED and a simpler login. The app now keeps its link to the server over a plain HTTPS heartbeat (the old WebSocket could not pass through the web-server bridge — that is why the dashboard stayed on \"Connecting...\"). License-key login is gone: one simple screen with your email/username + password, or Continue with Google — a one-time code opens in your browser, you tap Approve (or Reject) in the confirmation window, and the app signs in by itself with an approved/rejected toast.",
+  "changelog": "v1.8.0 — smarter, safer web sign-in. The browser page now shows the standard login first when you are not signed in, and only then the confirmation window — with your account profile (name, email, plan) and the requesting device info (model, Android, app version) — before you tap Approve or Deny. The app sends its device profile with the request, and expired requests now reset instantly instead of hanging.",
   "changelogUrl": "https://raw.githubusercontent.com/A2MBD3/PayPilot/main/Changelog.md",
-  "apkUrl": "https://github.com/A2MBD3/PayPilot/releases/download/v1.7.0/PayPilot-v1.7.0.apk",
+  "apkUrl": "https://github.com/A2MBD3/PayPilot/releases/download/v1.8.0/PayPilot-v1.8.0.apk",
   "minUninstallFirst": false,
-  "notes": "HTTPS heartbeat transport (fixes stuck Connecting), license-key login removed, simple login (email+password or Google with browser Approve/Reject confirmation), login approved/rejected toasts — same signature, installs over v1.6.0"
+  "notes": "login-first web flow, confirmation window with account profile + device info + Approve/Deny, pairing expiry fast-reset — same signature, installs over v1.7.0"
 }
