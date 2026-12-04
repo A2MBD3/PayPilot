@@ -1,10 +1,10 @@
 {
-  "version": "1.6.0",
-  "versionCode": 11,
+  "version": "1.7.0",
+  "versionCode": 12,
   "updateType": "recommended",
-  "changelog": "v1.6.0 — the original Shield logo returns, and a whole new login era: activate with your license key, continue with Google (your phone's Gmail), or login from Web — open the browser, sign in once and the app continues automatically (with a 6-character pairing code fallback). SMS History now shows your last 50 payment messages with delivery status, and the whole app got a professional navy-and-emerald redesign. Now talking to the new paypilot.crxmod.top backend.",
+  "changelog": "v1.7.0 — connection FIXED and a simpler login. The app now keeps its link to the server over a plain HTTPS heartbeat (the old WebSocket could not pass through the web-server bridge — that is why the dashboard stayed on \"Connecting...\"). License-key login is gone: one simple screen with your email/username + password, or Continue with Google — a one-time code opens in your browser, you tap Approve (or Reject) in the confirmation window, and the app signs in by itself with an approved/rejected toast.",
   "changelogUrl": "https://raw.githubusercontent.com/A2MBD3/PayPilot/main/Changelog.md",
-  "apkUrl": "https://github.com/A2MBD3/PayPilot/releases/download/v1.6.0/PayPilot-v1.6.0.apk",
+  "apkUrl": "https://github.com/A2MBD3/PayPilot/releases/download/v1.7.0/PayPilot-v1.7.0.apk",
   "minUninstallFirst": false,
-  "notes": "Shield logo restored, 3 login methods (key / Google / Web) with pairing code, SMS History, full UI redesign, server URL updated to paypilot.crxmod.top — same signature, installs over v1.5.0"
+  "notes": "HTTPS heartbeat transport (fixes stuck Connecting), license-key login removed, simple login (email+password or Google with browser Approve/Reject confirmation), login approved/rejected toasts — same signature, installs over v1.6.0"
 }

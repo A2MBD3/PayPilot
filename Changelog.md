@@ -9,7 +9,29 @@
 
 ---
 
-## v1.6.0 — 2026-12-05 *(latest)*
+## v1.7.0 — 2026-12-05 *(latest)*
+
+### 🔌 Connection FIXED
+- The dashboard no longer hangs on **"Connecting…"** — the root cause was the transport: the app talked **WebSocket**, and the server's web-server bridge (LiteSpeed + PHP) cannot pass a WebSocket upgrade through. v1.7.0 switches to a **plain HTTPS heartbeat every 15 seconds** (`/device/ping`) with SMS uploads over HTTPS (`/device/sms`) — the exact same cadence and behaviour, now working through the live server path. The status hero shows **Live** as soon as the first heartbeat succeeds.
+
+### 🔐 One simple login — license-key sign-in removed
+- The **License key** tab is gone. The login screen is now a single simple panel: **Email or username + password → Sign in**, or **Continue with Google** below it.
+- Existing devices stay signed in — nothing changes for already-activated devices.
+
+### 🌐 Google sign-in, fully in the browser (with confirmation window)
+- **Continue with Google** opens your **browser** with a one-time code link. Sign in there (Google or username & password — or stay signed in if you already are), and a **confirmation window** appears: **Approve** or **Reject**.
+- On **Approve**: the app signs in **by itself** (it was polling silently in the background the whole time) and opens the dashboard — the browser also tries to hand you back to the app. You get a **"Login approved"** toast.
+- On **Reject**: the app shows a **"Login rejected"** toast and quietly resets — background attempts are fully silent either way.
+- The 6-character code is still shown in the app, so the request can also be approved from **any other browser** at [paypilot.crxmod.top/app-auth](https://paypilot.crxmod.top/app-auth).
+
+### 🔧 Behind the scenes
+- Dashboard sign-in badge now distinguishes **Google** and **Password** sign-ins.
+- WebSocket client code removed from the app; reconnect/backoff, offline queue, SMS history and retry behaviour are unchanged.
+- Same release signature — installs directly over v1.6.0/v1.5.0, no uninstall needed.
+
+*(v1.7.0 — HTTPS heartbeat fixes the stuck "Connecting…", license-key login removed, simple login screen, Google sign-in with browser Approve/Reject confirmation + toasts.)*
+
+## v1.6.0 — 2026-12-05
 
 ### 🛡️ The original logo returns
 - The **Shield logo** (emerald shield on deep navy) is back on the launcher and across the whole app — the same mark you first installed PayPilot with.
