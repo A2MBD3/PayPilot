@@ -1,10 +1,10 @@
 {
-  "version": "1.5.0",
-  "versionCode": 10,
-  "updateType": "optional",
-  "changelog": "v1.5.0 — Full English UI, new logo, plans & support PIN era: the app now speaks English end-to-end, gets a cleaner paper-plane brand icon, and the License Application button is retired (activate with your key only). Web dashboard: Google sign-in, Free/Paid plans, Support PIN customer care via @paypilot0bot.",
+  "version": "1.6.0",
+  "versionCode": 11,
+  "updateType": "recommended",
+  "changelog": "v1.6.0 — the original Shield logo returns, and a whole new login era: activate with your license key, continue with Google (your phone's Gmail), or login from Web — open the browser, sign in once and the app continues automatically (with a 6-character pairing code fallback). SMS History now shows your last 50 payment messages with delivery status, and the whole app got a professional navy-and-emerald redesign. Now talking to the new paypilot.crxmod.top backend.",
   "changelogUrl": "https://raw.githubusercontent.com/A2MBD3/PayPilot/main/Changelog.md",
-  "apkUrl": "https://github.com/A2MBD3/PayPilot/releases/download/v1.5.0/PayPilot-v1.5.0.apk",
+  "apkUrl": "https://github.com/A2MBD3/PayPilot/releases/download/v1.6.0/PayPilot-v1.6.0.apk",
   "minUninstallFirst": false,
-  "notes": "English UI (v3.0 terms), refreshed brand icon, removed license-application flow, same signature — installs over v1.4.0"
+  "notes": "Shield logo restored, 3 login methods (key / Google / Web) with pairing code, SMS History, full UI redesign, server URL updated to paypilot.crxmod.top — same signature, installs over v1.5.0"
 }

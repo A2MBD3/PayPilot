@@ -9,7 +9,31 @@
 
 ---
 
-## Web platform update — 2026-12-02 *(latest — Instant Pay checkout)*
+## v1.6.0 — 2026-12-05 *(latest)*
+
+### 🛡️ The original logo returns
+- The **Shield logo** (emerald shield on deep navy) is back on the launcher and across the whole app — the same mark you first installed PayPilot with.
+
+### 🔐 Three ways to sign in (new login screen)
+- **License key** — the classic activation: paste your existing license key, done.
+- **Continue with Google** — sign in with the Gmail account already on your phone (opens right inside the app).
+- **Login from Web** — tap once, the browser opens; sign in with Google *or* username & password and the app continues automatically. No browser? The app shows a **6-character pairing code** — enter it on [paypilot.crxmod.top/app-auth](https://paypilot.crxmod.top/app-auth) from any device and the app signs in by itself.
+- Your Google/password account becomes the app account — the same one used on the web dashboard.
+
+### 📜 SMS History (new)
+- Dashboard → **SMS History**: your last **50 forwarded payment messages** with time, receiver number and delivery status (**Sent / Queued / Failed**).
+- Failed messages get a **Retry** button — nothing is silently dropped.
+
+### 🎨 Full redesign
+- New professional **navy + emerald** light & dark palettes, emerald status hero (live connection + forwarded/queued counters right at the top), merchant card with sign-in badge, cleaner cards everywhere.
+
+### 🔧 Behind the scenes
+- The app now talks to the **new backend** (`paypilot.crxmod.top`) — the old `auth.crxmod.top` host is retired.
+- Same release signature — installs directly over v1.5.0/v1.4.0, no uninstall needed.
+
+*(v1.6.0 — Shield logo restored, license key + Google + Web login with pairing code, SMS History, full navy-emerald redesign.)*
+
+## Web platform update — 2026-12-02 *(Instant Pay checkout)*
 
 ### ⚡ Instant Pay — automatic plan upgrades
 - Upgrading is now a **real payment flow**: pick a plan on the dashboard, tap **Upgrade**, and the **Instant Pay checkout** opens with bKash / Nagad options.
@@ -26,8 +50,6 @@
 - **Accounts** management: structured card grid with status & plan badges, Support-PIN chips, quick actions, and filter chips (All / Active / Suspended / Paid / Free / No password / Google) plus bulk suspend/activate/delete.
 - **Profile**: name, username, business name and Support PIN arranged in a clean grid; Telegram notification card no longer clips text.
 - **Owner settings**: new **Payment gateway** panel — configure bKash / Nagad receiver wallets and the payment window; plan payments appear in a **Payments** list with an owner-side "Mark paid" fallback.
-
----
 
 ## v1.5.0 — 2026-12-01
 
