@@ -30,7 +30,7 @@
 
 ---
 
-## v1.8.0 — 2026-12-05 *(latest)*
+## v1.8.0 — 2026-12-05
 
 ### 🖥 Smarter web sign-in — see what you approve
 - The browser page that connects the app is now a clean **two-step flow**: if you are **not signed in yet**, you get the **standard login screen first** (email/username + password, or Continue with Google) — no more mixed buttons and code boxes. The approve controls appear only **after** sign-in.
