@@ -1,10 +1,10 @@
 {
-  "version": "1.8.0",
-  "versionCode": 13,
+  "version": "1.9.0",
+  "versionCode": 14,
   "updateType": "recommended",
-  "changelog": "v1.8.0 — smarter, safer web sign-in. The browser page now shows the standard login first when you are not signed in, and only then the confirmation window — with your account profile (name, email, plan) and the requesting device info (model, Android, app version) — before you tap Approve or Deny. The app sends its device profile with the request, and expired requests now reset instantly instead of hanging.",
+  "changelog": "v1.9.0 — MySQL migration + popup approval. The backend now runs on the cPanel MariaDB (no more external database — the \"API unavailable\" outages are fixed at the root). The app-approval flow moved into the main site: opening the sign-in link now shows the approval popup right on paypilot.crxmod.top (login first, then the confirmation window with your account profile and device info). Premium UI refresh with a fully responsive layout.",
   "changelogUrl": "https://raw.githubusercontent.com/A2MBD3/PayPilot/main/Changelog.md",
-  "apkUrl": "https://github.com/A2MBD3/PayPilot/releases/download/v1.8.0/PayPilot-v1.8.0.apk",
+  "apkUrl": "https://github.com/A2MBD3/PayPilot/releases/download/v1.9.0/PayPilot-v1.9.0.apk",
   "minUninstallFirst": false,
-  "notes": "login-first web flow, confirmation window with account profile + device info + Approve/Deny, pairing expiry fast-reset — same signature, installs over v1.7.0"
+  "notes": "MySQL backend (MariaDB on cPanel), in-page approval popup on the main site, app-auth page retired, premium responsive UI refresh — same signature, installs over v1.8.0"
 }

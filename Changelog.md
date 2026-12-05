@@ -9,6 +9,27 @@
 
 ---
 
+## v1.9.0 — 2026-12-05 *(latest)*
+
+### 🗄️ Backend moved to MySQL — "API unavailable" fixed at the root
+- The sudden **API unavailable** outages are fixed for good: the backend database moved from the external (flaky) provider onto the **cPanel server's own MariaDB** (backend v1.24.0). Every table, user, plan, wallet and setting was migrated row-for-row (verified), and the server no longer depends on an external database connection that could time out and crash the process.
+- All data survived the move: accounts, plans, wallet types, gateway settings, orders, support messages, audit logs — everything matches exactly.
+
+### 🖥 Approval popup now lives on the main site
+- **No more separate sign-in page.** Opening the app's sign-in link now lands on `paypilot.crxmod.top` itself and the **approval popup appears right there** over the site — same trusted two-step flow: **standard login first** (if not signed in), then the **confirmation window** with your **account profile** and the **device info** (model, Android, app version) and **Approve / Deny**.
+- Approve still signs the app in by itself (silent background polling) and hands you back; Deny shows the "Login rejected" toast. Expired / already-approved / rejected requests show their own clear screens.
+- Old links to the previous page automatically forward to the new popup.
+
+### ✨ Premium UI refresh
+- Login and overall UI got a **premium polish**: aurora background, glass cards with entrance animations, gradient buttons with sheen, focus glow on inputs — plus deeper **responsive** tuning for phones, small screens, landscape and iPhone safe areas.
+- The web frontend JavaScript is now served **obfuscated** on the server (clean source lives in the repo).
+
+### 🔧 Behind the scenes
+- App now opens the main site directly for device approval (`app_auth_url` → `paypilot.crxmod.top/`).
+- **Same release signature — installs directly over v1.8.0 / v1.7.0 (no uninstall needed).**
+
+---
+
 ## v1.8.0 — 2026-12-05 *(latest)*
 
 ### 🖥 Smarter web sign-in — see what you approve

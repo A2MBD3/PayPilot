@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f1a" />
+  <meta name="description" content="PayPilot — automatic bKash & Nagad payment verification for merchants" />
+  <title>PayPilot — Payment Verification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css?v=2026120701" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%234f46e5'/%3E%3Cpath d='M14 30V18h8.2c3.4 0 5.5 1.9 5.5 4.7 0 2.9-2.1 4.8-5.5 4.8H18.2V30H14zm4.2-6.2h3.6c1.5 0 2.4-.8 2.4-2s-.9-1.9-2.4-1.9h-3.6v3.9zM29.2 30l4.3-12h4.2L42 30h-4.1l-.7-2.1h-4.2L32.3 30h-3.1zm6.2-5.1h2.6l-1.3-3.8-1.3 3.8z' fill='%23fff'/%3E%3C/svg%3E" />
+  <script>
+    // Apply saved theme before first paint (no flash)
+    (function () {
+      try {
+        var t = localStorage.getItem('paypilot_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', t === 'light' ? '#f7f8fc' : '#0b0f1a');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <!-- ═══════════ Login ═══════════ -->
+  <div id="login-view" class="login-body">
+    <div class="login-page">
+      <div class="login-bg" aria-hidden="true"></div>
+      <div class="login-shell">
+        <div class="login-card">
+          <div class="login-brand">
+            <div class="login-logo" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="52" height="52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="48" height="48" rx="12" fill="#4f46e5"/>
+                <path d="M14 30V18h8.2c3.4 0 5.5 1.9 5.5 4.7 0 2.9-2.1 4.8-5.5 4.8H18.2V30H14zm4.2-6.2h3.6c1.5 0 2.4-.8 2.4-2s-.9-1.9-2.4-1.9h-3.6v3.9zM29.2 30l4.3-12h4.2L42 30h-4.1l-.7-2.1h-4.2L32.3 30h-3.1zm6.2-5.1h2.6l-1.3-3.8-1.3 3.8z" fill="#fff"/>
+              </svg>
+            </div>
+            <h1>PayPilot</h1>
+            <p>Automatic payment verification · bKash &amp; Nagad</p>
+          </div>
+          <div id="login-alert" class="alert alert-error hidden" role="alert"></div>
+          <form id="login-form" autocomplete="on" novalidate>
+            <div class="form-group">
+              <label for="login-username">Email or username</label>
+              <input id="login-username" name="username" autocomplete="username" required placeholder="you@example.com or username" />
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <div class="pw-wrap">
+                <input id="login-password" type="password" name="password" autocomplete="current-password" required placeholder="Enter password" />
+                <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password" title="Show password">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <div class="login-row-foot">
+                <button type="button" class="link-btn" id="forgot-link">Forgot password?</button>
+              </div>
+            </div>
+            <button id="login-btn" class="btn btn-primary btn-block login-submit" type="submit">Sign in</button>
+          </form>
+
+          <div id="forgot-panel" class="forgot-panel hidden">
+            <div class="forgot-title">Reset your password</div>
+            <p class="forgot-note">For your security, password resets are handled by the PayPilot support team.</p>
+            <ol class="forgot-steps">
+              <li>Contact support on Telegram: <a href="https://t.me/paypilot0bot" target="_blank" rel="noopener">@paypilot0bot</a></li>
+              <li>Send your <b>6-digit Support PIN</b> — it identifies your account (find it in the dashboard: Me → Support)</li>
+              <li>A support agent verifies your account and helps you set a new password</li>
+            </ol>
+            <a class="btn btn-primary btn-block" href="https://t.me/paypilot0bot" target="_blank" rel="noopener">Contact support</a>
+          </div>
+
+          <div class="login-divider" aria-hidden="true"><span>or</span></div>
+          <button type="button" id="google-btn" class="btn btn-google btn-block" aria-label="Continue with Google">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.57 5.57 0 0 1-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09A11.99 11.99 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.29A7.2 7.2 0 0 1 4.89 12c0-.8.14-1.57.38-2.29V6.62H1.29a12 12 0 0 0 0 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.69 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg>
+            <span>Continue with Google</span>
+          </button>
+          <p class="login-foot">Google sign-in · email or username &amp; password</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ App shell ═══════════ -->
+  <div id="app-view" class="layout hidden">
+    <!-- Impersonation banner (owner viewing a merchant account) -->
+    <div id="imp-banner" class="imp-banner hidden">
+      <span class="imp-text">Viewing as <b id="imp-name">—</b> · owner session paused</span>
+      <button type="button" class="btn btn-sm btn-primary" id="imp-exit">Exit to owner</button>
+    </div>
+
+    <!-- Desktop sidebar -->
+    <aside class="side-nav" id="side-nav" aria-label="Primary">
+      <div class="side-brand">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="48" height="48" rx="12" fill="#4f46e5"/>
+          <path d="M14 30V18h8.2c3.4 0 5.5 1.9 5.5 4.7 0 2.9-2.1 4.8-5.5 4.8H18.2V30H14zm4.2-6.2h3.6c1.5 0 2.4-.8 2.4-2s-.9-1.9-2.4-1.9h-3.6v3.9zM29.2 30l4.3-12h4.2L42 30h-4.1l-.7-2.1h-4.2L32.3 30h-3.1zm6.2-5.1h2.6l-1.3-3.8-1.3 3.8z" fill="#fff"/>
+        </svg>
+        <div class="side-brand-name">Pay<span>Pilot</span></div>
+      </div>
+      <nav class="side-links" id="side-links"></nav>
+      <div class="side-foot">PayPilot · crxmod.top</div>
+    </aside>
+
+    <!-- Top bar -->
+    <header class="top-bar">
+      <div class="top-shell-card">
+        <div class="top-bar-title" id="page-title">PayPilot</div>
+        <div class="profile-cluster">
+          <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle theme" title="Toggle dark / light">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          </button>
+          <div class="profile-card" id="header-profile">
+            <img id="header-avatar" class="profile-avatar" alt="" />
+            <div class="profile-meta">
+              <div class="profile-name" id="profile-name">—</div>
+              <div class="profile-role" id="profile-role">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Pages -->
+    <main class="main">
+      <section id="page-overview" class="page"></section>
+      <section id="page-users" class="page hidden"></section>
+      <section id="page-plans" class="page hidden"></section>
+      <section id="page-wallets" class="page hidden"></section>
+      <section id="page-transactions" class="page hidden"></section>
+      <section id="page-notifications" class="page hidden"></section>
+      <section id="page-devices" class="page hidden"></section>
+      <section id="page-authz" class="page hidden"></section>
+      <section id="page-support" class="page hidden"></section>
+      <section id="page-apps" class="page hidden"></section>
+      <section id="page-audit" class="page hidden"></section>
+      <section id="page-settings" class="page hidden"></section>
+    </main>
+
+    <!-- Mobile bottom nav -->
+    <nav id="bottom-nav" class="bottom-nav" aria-label="Primary"></nav>
+
+    <!-- More sheet (extra pages on mobile) -->
+    <div id="more-sheet" class="more-sheet hidden">
+      <div class="more-backdrop" id="more-backdrop"></div>
+      <div class="more-panel">
+        <div class="more-handle" aria-hidden="true"></div>
+        <div class="more-title">More</div>
+        <nav id="more-links"></nav>
+      </div>
+    </div>
+  </div>
+
+  <script src="/config.js?v=2026120601"></script>
+  <script type="module" src="/js/app.js?v=2026120701"></script>
+</body>
+</html>
