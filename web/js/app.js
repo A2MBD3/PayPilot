@@ -935,9 +935,7 @@ async function loadOverview() {
       </div>
     </div>
 
-    ${latestTx || newestUsers ? `<div class="dash-panels dash-panels-bottom">${latestPanel}</div>` : ''}
-    ${!isOwner ? '<div id="binance-slot" class="dash-panels dash-panels-bottom"></div>' : ''}`;
-  if (!isOwner) wireBinanceSlot();
+    ${latestTx || newestUsers ? `<div class="dash-panels dash-panels-bottom">${latestPanel}</div>` : ''}`;
 }
 
 /* ── Binance (Personal) auto-check — API-key poller, personal ledger ── */
@@ -973,127 +971,90 @@ function txFeeText(fee, cur) {
   return money(fee);
 }
 
-function binanceCountChips(l) {
-  const counts = Array.isArray(l.counts) ? l.counts : [];
-  if (!counts.length) return '<div class="bn-note">No Binance transactions imported yet — use “Sync now”.</div>';
-  return `<div class="bn-chips">${counts.map((c) => `
-    <span class="bn-chip"><b>${num(c.c)}</b> ${esc(String(c.app_name || '').replace(/^Binance /, ''))}</span>`).join('')}</div>`;
-}
-
-function binanceCardHtml(l) {
-  if (!l || !l.connected) {
+/* Binance wallet card inside “My wallets” (wallet-based flow, v1.26.0) */
+function binanceWalletCardHtml(a) {
+  const bn = a.binance || { connected: false };
+  const logo = a.logo_url
+    ? `<img src="${esc(a.logo_url)}" alt="${esc(a.name)}" onerror="this.remove()" />`
+    : `<span class="wtc-fallback">${ICONS.wallet}</span>`;
+  if (!bn.connected) {
     return `
-    <div class="section-card dash-panel bn-card">
-      <div class="sh"><h2>Binance (Personal)</h2>${l && l.error ? '<span class="badge badge-disabled">error</span>' : '<span class="badge badge-disabled">Not connected</span>'}</div>
-      <form id="bn-form" autocomplete="off">
-        <div class="form-group"><label for="bn-label">Label</label><input id="bn-label" maxlength="60" placeholder="Binance Personal" /></div>
-        <div class="form-group"><label for="bn-key">API key</label><input id="bn-key" maxlength="80" required placeholder="64-character API key" /></div>
-        <div class="form-group"><label for="bn-secret">API secret</label><input id="bn-secret" type="password" maxlength="80" required placeholder="64-character secret" /></div>
-        <div class="form-group"><label for="bn-rate">BDT per USDT (optional)</label><input id="bn-rate" inputmode="decimal" placeholder="122" /></div>
-        <div class="bn-actions"><button type="submit" class="btn btn-primary" id="bn-save">Connect</button></div>
-        <p class="bn-note">Binance → Profile → API Management → Create API → enable <b>Enable Reading</b> only. Read-only key — never enable withdrawals. Secret is AES-256-GCM encrypted on the server and never shown again. Pay / P2P / deposits / withdrawals auto-import as <b>personal</b> ledger entries.</p>
-      </form>
+    <div class="wallet-type-card bn-wallet" data-app-id="${esc(a.id)}">
+      <div class="wtc-body">
+        <div class="wtc-logo">${logo}</div>
+        <div class="wtc-info">
+          <div class="wtc-title">${esc(a.name)}</div>
+          <div class="wtc-sub">Binance API · not linked</div>
+          <div class="wtc-meta"><span class="badge badge-disabled">No API keys</span></div>
+          <p class="bn-note">Use “Update keys” to attach your read-only Binance API credentials to this wallet.</p>
+        </div>
+      </div>
+      <div class="bn-actions">
+        <button type="button" class="btn btn-sm btn-primary" data-bn-keys="${esc(a.id)}">Update keys</button>
+        <button type="button" class="btn btn-danger btn-sm" data-del="${esc(a.id)}">Remove</button>
+      </div>
     </div>`;
   }
-  const err = l.lastError ? `<div class="bn-err">⚠ ${esc(l.lastError)}</div>` : '';
+  const err = bn.lastError ? `<div class="bn-err">⚠ ${esc(bn.lastError)}</div>` : '';
+  const status = bn.status === 'error' ? 'disabled' : (bn.status || 'active');
   return `
-  <div class="section-card dash-panel bn-card">
-    <div class="sh"><h2>Binance (Personal)</h2><span class="badge badge-${l.status === 'active' ? 'active' : 'disabled'}">${esc(l.status || 'active')}</span></div>
-    <div class="bn-grid">
-      <div class="bn-row"><span>Label</span><b>${esc(l.label || '—')}</b></div>
-      <div class="bn-row"><span>API key</span><b>${esc(l.apiKeyMasked || '—')}</b></div>
-      <div class="bn-row"><span>BDT / USDT</span><b>${l.bdtRate ? esc(String(l.bdtRate)) : '—'}</b></div>
-      <div class="bn-row"><span>Last sync</span><b>${l.lastSyncAt ? fmtDate(l.lastSyncAt) : '—'}</b></div>
-    </div>
-    ${binanceCountChips(l)}
-    ${err}
-    <div class="bn-actions">
-      <button type="button" class="btn btn-sm btn-primary" data-act="bn-sync">Sync now</button>
-      <button type="button" class="btn btn-sm btn-ghost" data-act="bn-edit">Edit</button>
-      <button type="button" class="btn btn-sm btn-danger" data-act="bn-unlink">Disconnect</button>
-    </div>
-    <form id="bn-edit-form" class="bn-edit hidden" autocomplete="off">
-      <div class="form-group"><label for="bn-elabel">Label</label><input id="bn-elabel" maxlength="60" value="${esc(l.label || '')}" /></div>
-      <div class="form-group"><label for="bn-erate">BDT per USDT</label><input id="bn-erate" inputmode="decimal" value="${l.bdtRate ? esc(String(l.bdtRate)) : ''}" placeholder="122" /></div>
-      <div class="bn-actions">
-        <button type="submit" class="btn btn-sm btn-primary">Save</button>
-        <button type="button" class="btn btn-sm btn-ghost" data-act="bn-edit-cancel">Cancel</button>
+  <div class="wallet-type-card bn-wallet" data-app-id="${esc(a.id)}">
+    <div class="wtc-body">
+      <div class="wtc-logo">${logo}</div>
+      <div class="wtc-info">
+        <div class="wtc-title">${esc(a.name)}</div>
+        <div class="wtc-sub">Binance API · ${esc(bn.apiKeyMasked || '—')}</div>
+        <div class="wtc-meta">
+          <span class="badge badge-${status}">${esc(bn.status || 'active')}</span>
+          <span class="badge badge-available" style="margin-left:6px">Auto-sync 90s</span>
+        </div>
+        <div class="bn-grid">
+          <div class="bn-row"><span>BDT / USDT</span><b>${bn.bdtRate ? esc(String(bn.bdtRate)) : '—'}</b></div>
+          <div class="bn-row"><span>Last sync</span><b>${bn.lastSyncAt ? fmtDate(bn.lastSyncAt) : '—'}</b></div>
+        </div>
+        ${err}
       </div>
-    </form>
-    <p class="bn-note">Auto-sync every 90 seconds · Pay / P2P Sell / P2P Buy / deposits / withdrawals are imported with the real transaction ID and locked to the personal ledger.</p>
+    </div>
+    <div class="bn-actions">
+      <button type="button" class="btn btn-sm btn-primary" data-bn-sync="${esc(a.id)}">Sync now</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-bn-keys="${esc(a.id)}">Update keys</button>
+      <button type="button" class="btn btn-danger btn-sm" data-del="${esc(a.id)}">Remove</button>
+    </div>
+    <p class="bn-note">Pay / P2P Sell / P2P Buy / deposits / withdrawals import automatically with the real transaction ID, locked to the personal ledger.</p>
   </div>`;
 }
 
-function wireBinanceSlot() {
-  const slot = document.getElementById('binance-slot');
-  if (!slot) return;
-  ensureBinanceLink().then((l) => {
-    if (!slot.isConnected) return;
-    slot.innerHTML = binanceCardHtml(l);
-    const rerender = async () => {
-      await ensureBinanceLink(true);
-      if (slot.isConnected) slot.innerHTML = binanceCardHtml(state.binance);
-      wireBinanceSlot();
+function openBinanceKeysModal(app) {
+  const bn = app.binance || {};
+  openModal(`
+    <h3>Update Binance keys</h3>
+    <p class="modal-lead">Replace the read-only API credentials stored for this Binance wallet.</p>
+    <form id="bn-keys-form" class="form-stack" autocomplete="off">
+      <div class="form-group"><label>Wallet name</label><input id="bnk-name" maxlength="60" value="${esc(app.name || '')}" /></div>
+      <div class="form-group"><label>API key *</label><input id="bnk-key" maxlength="80" required placeholder="64-character read-only API key" autocomplete="off" /></div>
+      <div class="form-group"><label>API secret *</label><input id="bnk-secret" type="password" maxlength="80" required placeholder="64-character secret" autocomplete="new-password" /></div>
+      <div class="form-group"><label>BDT per USDT (optional)</label><input id="bnk-rate" inputmode="decimal" value="${bn.bdtRate ? esc(String(bn.bdtRate)) : ''}" placeholder="122" /></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" id="modal-cancel">Cancel</button>
+        <button class="btn btn-cta" type="submit">Save &amp; re-verify</button>
+      </div>
+    </form>`);
+  $('#modal-cancel')?.addEventListener('click', closeModal);
+  $('#bn-keys-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const rate = $('#bnk-rate').value.trim();
+    const payload = {
+      name: $('#bnk-name').value.trim() || undefined,
+      api_key: $('#bnk-key').value.trim(),
+      api_secret: $('#bnk-secret').value.trim(),
+      bdt_rate: rate === '' ? null : Number(rate),
     };
-    const form = document.getElementById('bn-form');
-    form?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('bn-save');
-      const label = document.getElementById('bn-label')?.value?.trim() || '';
-      const key = document.getElementById('bn-key')?.value?.trim() || '';
-      const secret = document.getElementById('bn-secret')?.value?.trim() || '';
-      const rate = document.getElementById('bn-rate')?.value?.trim() || '';
-      if (btn) { btn.disabled = true; btn.textContent = 'Connecting…'; }
-      const { ok, body } = await api('/api/v1/portal/binance/link', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ apiKey: key, apiSecret: secret, label, bdtRate: rate === '' ? null : Number(rate) }),
-      });
-      if (btn) { btn.disabled = false; btn.textContent = 'Connect'; }
-      if (!ok) { toast(body?.message || 'Connect failed', 'error'); return; }
-      toast('Binance connected — syncing now');
-      await rerender();
-    });
-    slot.querySelectorAll('[data-act]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const act = btn.getAttribute('data-act');
-        if (act === 'bn-sync') {
-          btn.disabled = true; btn.textContent = 'Syncing…';
-          const { ok, body } = await api('/api/v1/portal/binance/sync', { method: 'POST' });
-          btn.disabled = false; btn.textContent = 'Sync now';
-          if (!ok) { toast(body?.message || 'Sync failed', 'error'); return; }
-          const d = body?.data || {};
-          if (d.error && d.error !== 'NOT_LINKED') toast(`Sync warning: ${d.error}`, 'error');
-          toast(`Synced — imported ${d.imported ?? 0}, skipped ${d.skipped ?? 0}`);
-          await rerender();
-        } else if (act === 'bn-unlink') {
-          if (!window.confirm('Disconnect Binance? Imported transactions stay in your ledger.')) return;
-          const { ok, body } = await api('/api/v1/portal/binance/link', { method: 'DELETE' });
-          if (!ok) { toast(body?.message || 'Disconnect failed', 'error'); return; }
-          toast('Binance disconnected');
-          await rerender();
-        } else if (act === 'bn-edit') {
-          document.getElementById('bn-edit-form')?.classList.toggle('hidden');
-        } else if (act === 'bn-edit-cancel') {
-          document.getElementById('bn-edit-form')?.classList.add('hidden');
-        }
-      });
-    });
-    const eform = document.getElementById('bn-edit-form');
-    eform?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const label = document.getElementById('bn-elabel')?.value?.trim() || '';
-      const rate = document.getElementById('bn-erate')?.value?.trim() || '';
-      const { ok, body } = await api('/api/v1/portal/binance/link', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ label, bdtRate: rate === '' ? null : Number(rate) }),
-      });
-      if (!ok) { toast(body?.message || 'Update failed', 'error'); return; }
-      toast('Binance settings saved');
-      await rerender();
-    });
-  }).catch(() => {});
+    const { ok, body: b } = await api(`/api/v1/portal/apps/${app.id}`, { method: 'PATCH', body: JSON.stringify(payload) });
+    if (!ok) return toast(b?.message || 'Failed', 'error');
+    toast('Binance credentials updated — syncing now');
+    closeModal();
+    loadApps();
+  });
 }
 
 function num(v) {
@@ -3715,6 +3676,7 @@ async function loadApps() {
   if (!items.length) box.innerHTML = '<div class="empty">No wallets configured</div>';
   else {
     box.innerHTML = items.map((a) => {
+      if (String(a.provider || '').toLowerCase() === 'binance') return binanceWalletCardHtml(a);
       const mode = (a.device_bind_mode || 'auto') === 'manual' ? 'manual' : 'auto';
       const bound = a.bound_device_id || '';
       const selectVal = mode === 'manual' && bound ? bound : 'auto';
@@ -3764,19 +3726,44 @@ async function loadApps() {
     });
   });
 
+  box.querySelectorAll('[data-bn-sync]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-bn-sync');
+      btn.disabled = true; btn.textContent = 'Syncing…';
+      const { ok, body } = await api('/api/v1/portal/binance/sync', { method: 'POST' });
+      btn.disabled = false; btn.textContent = 'Sync now';
+      if (!ok) return toast(body?.message || 'Sync failed', 'error');
+      const d = body?.data || {};
+      if (d.error && d.error !== 'NOT_LINKED') toast(`Sync warning: ${d.error}`, 'error');
+      toast(`Synced — imported ${d.imported ?? 0}, skipped ${d.skipped ?? 0}`);
+      loadApps();
+    });
+  });
+
+  box.querySelectorAll('[data-bn-keys]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const app = items.find((x) => x.id === btn.getAttribute('data-bn-keys'));
+      if (app) openBinanceKeysModal(app);
+    });
+  });
+
   box.querySelectorAll('[data-del]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const id = btn.getAttribute('data-del');
+      const app = items.find((x) => x.id === id);
+      const isBn = String(app?.provider || '').toLowerCase() === 'binance';
       const okDel = await confirmDialog({
-        title: 'Remove wallet?',
-        message: 'This wallet number will be removed from your account.',
+        title: isBn ? 'Remove Binance wallet?' : 'Remove wallet?',
+        message: isBn
+          ? 'The Binance API link will be disconnected. Imported transactions stay in your ledger.'
+          : 'This wallet number will be removed from your account.',
         okText: 'Remove',
         danger: true,
       });
       if (!okDel) return;
       const { ok, body } = await api(`/api/v1/portal/apps/${id}`, { method: 'DELETE' });
       if (!ok) return toast(body?.message || 'Failed', 'error');
-      toast('Wallet removed');
+      toast(isBn ? 'Binance wallet removed' : 'Wallet removed');
       loadApps();
     });
   });
@@ -3787,31 +3774,60 @@ function openCreateAppModal(typeOpts) {
   openModal(`
     <h3>Add wallet</h3>
     <p class="modal-lead">Map a number to a wallet type. Bind device under the card after save.</p>
-    <form id="create-app-form" class="form-stack">
+    <form id="create-app-form" class="form-stack" autocomplete="off">
       <div class="form-group"><label>Custom name (optional)</label><input id="app-name" placeholder="Uses wallet name if empty" /></div>
       <div class="form-group"><label>Select wallet</label>
         <select id="app-provider" required>${typeOpts}</select>
       </div>
-      <div class="form-group"><label>Number *</label><input id="app-wallet" required placeholder="01XXXXXXXXX" /></div>
+      <div id="app-fields"></div>
       <div class="modal-actions">
         <button class="btn btn-ghost" type="button" id="modal-cancel">Cancel</button>
         <button class="btn btn-cta" type="submit">Save</button>
       </div>
     </form>`);
+  const renderAppFields = () => {
+    const prov = String($('#app-provider').value || '').toLowerCase();
+    const box = $('#app-fields');
+    if (!box) return;
+    if (prov === 'binance') {
+      box.innerHTML = `
+        <div class="form-group"><label>API key *</label><input id="app-bn-key" maxlength="80" required placeholder="64-character read-only API key" autocomplete="off" /></div>
+        <div class="form-group"><label>API secret *</label><input id="app-bn-secret" type="password" maxlength="80" required placeholder="64-character secret" autocomplete="new-password" /></div>
+        <div class="form-group"><label>BDT per USDT (optional)</label><input id="app-bn-rate" inputmode="decimal" placeholder="122" /></div>
+        <p class="bn-note">Binance → Profile → API Management → Create API → enable <b>Enable Reading</b> only. Read-only key — never enable withdrawals. The secret is AES-256-GCM encrypted on the server and never shown again. Pay / P2P / deposits / withdrawals import automatically every 90 seconds as personal ledger entries.</p>`;
+    } else {
+      box.innerHTML = `<div class="form-group"><label>Number *</label><input id="app-wallet" required placeholder="01XXXXXXXXX" /></div>`;
+    }
+  };
+  renderAppFields();
   $('#modal-cancel')?.addEventListener('click', closeModal);
+  $('#app-provider')?.addEventListener('change', renderAppFields);
   $('#create-app-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const payload = {
-      name: $('#app-name').value.trim() || undefined,
-      provider: $('#app-provider').value,
-      wallet_number: $('#app-wallet').value.trim(),
-    };
+    const prov = String($('#app-provider').value || '').toLowerCase();
+    let payload;
+    if (prov === 'binance') {
+      const rate = $('#app-bn-rate')?.value?.trim() || '';
+      payload = {
+        provider: 'binance',
+        name: $('#app-name').value.trim() || undefined,
+        api_key: $('#app-bn-key')?.value?.trim() || '',
+        api_secret: $('#app-bn-secret')?.value?.trim() || '',
+        bdt_rate: rate === '' ? undefined : Number(rate),
+      };
+    } else {
+      payload = {
+        name: $('#app-name').value.trim() || undefined,
+        provider: $('#app-provider').value,
+        wallet_number: $('#app-wallet')?.value?.trim() || '',
+      };
+    }
     const { ok, body: b } = await api('/api/v1/portal/apps', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
     if (!ok) return toast(b?.message || 'Failed', 'error');
-    toast('Wallet saved');
+    toast(prov === 'binance' ? 'Binance wallet added — syncing now' : 'Wallet saved');
     closeModal();
     loadApps();
   });

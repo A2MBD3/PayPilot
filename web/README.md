@@ -10,7 +10,7 @@ cPanel-এ যে JS ফাইল লাইভ আছে সেটা এই স
 | --- | --- |
 | `index.html` | মেইন সাইট (login + dashboard shell + `?pair=` popup host) |
 | `config.js` | API base, Google client id, Telegram links |
-| `js/app.js` | সম্পূর্ণ ফ্রন্টএন্ড লজিক — dashboard, login, Google flow, in-page **app-auth popup** (`?pair=…` → login-first → confirmation window: profile + device info + Approve/Deny), এবং **Binance (Personal)** auto-check কার্ড (API-key link, connect form, sync, disconnect, currency badge) |
+| `js/app.js` | সম্পূর্ণ ফ্রন্টএন্ড লজিক — dashboard, login, Google flow, in-page **app-auth popup** (`?pair=…` → login-first → confirmation window: profile + device info + Approve/Deny), এবং **Binance wallet** ফ্লো (Add wallet মোডালে API key/secret, wallet কার্ড, sync, update keys, currency badge) |
 | `js/api.js` | session/JWT helper + fetch wrapper (app.js-এর ভেতরে bundle হয়) |
 | `css/style.css` | glass theme (dark + light), premium polish, responsive, popup styles |
 
@@ -45,26 +45,37 @@ app-auth.html       ← ৩ লাইনের redirect stub (পুরনো �
 `index.html`-এ asset version (`?v=YYYYMMDDNN`) bump করতে ভুলো না —
 CSS ও JS দুটোতেই।
 
-## Binance (Personal) auto-check — v1.25.0 (2026-12-07)
+## Binance wallet — v1.26.0 (2026-12-07)
 
-Merchant dashboard-এ **Binance (Personal)** কার্ড: read-only Binance **API key** লিংক করলে
-Pay / P2P (Buy+Sell) / Deposit / Withdrawal transaction গুলো সার্ভার থেকে auto-import হয়
-(প্রতি ৯০ সেকেন্ডে poll + "Sync now" বাটন), প্রতিটা রো-তে আসল transaction ID (dedupe
-`UNIQUE(user_id, trx_id)`), ledger_type=**personal** (gateway claim লক), asset badge
-(`100 USDT`) + ঐচ্ছিক BDT/USDT rate দিলে `≈ ৳` approx।
+Binance এখন **একটা wallet** — অন্য wallet (bKash/Nagad/Rocket)-দের মতোই "My wallets" পেজের
+**Add wallet** ফ্লো থেকে যোগ হয়। Wallet type ক্যাটালগে `binance` টাইপ থাকে (server boot-এ
+auto-seed), সিলেক্ট করলে number-এর বদলে **API key + API secret (+ ঐচ্ছিক BDT/USDT rate)**
+ফিল্ড আসে। Read-only key লিংক করলে Pay / P2P (Buy+Sell) / Deposit / Withdrawal transaction
+সার্ভার থেকে auto-import হয় (প্রতি ৯০ সেকেন্ডে poll + card-এ "Sync now" বাটন), প্রতিটা রো-তে
+আসল transaction ID (dedupe `UNIQUE(user_id, trx_id)`), ledger_type=**personal**, asset badge
+(`20 USDT`) + rate দিলে `≈ ৳` approx। wallet কার্ডে masked key, status, last sync, error দেখায়;
+**Update keys** দিয়ে credential রিপ্লেস হয় (আবার Binance verify করে), Remove দিলে link
+disconnect (imported transaction থাকে)।
 
 Maintainer endpoints (merchant session JWT দরকার, সব `/api/v1/portal`-এর নিচে):
 
 | Method | Path | কাজ |
 | --- | --- | --- |
 | GET | `/binance/link` | status: connected, masked key, rate, last sync, counts |
-| POST | `/binance/link` | `{apiKey, apiSecret, label?, bdtRate?}` — Binance-এ test call করে verify, secret AES-256-GCM encrypt হয় |
-| PUT | `/binance/link` | label / bdt_rate আপডেট |
+| POST | `/apps` | `{provider: "binance", api_key, api_secret, bdt_rate?, name?}` — Binance-এ test call করে verify → wallet + link তৈরি, auto-sync; এক user-এর একাধিক Binance wallet নেই (409 `BN_EXISTS`) |
+| PATCH | `/apps/:id` | binance wallet: `{api_key?, api_secret?, bdt_rate?, name?, status?}` — key দিলে আবার verify + re-sync |
+| DELETE | `/apps/:id` | wallet remove → link disconnect (imported transaction থেকে যায়) |
+| GET | `/apps` | প্রতিটা binance wallet-এ `binance` অবজেক্ট (masked key, rate, status, last sync, error) |
 | POST | `/binance/sync` | এখনই sync — `{imported, skipped, error?}` |
-| DELETE | `/binance/link` | unlink (imported transaction থেকে যায়) |
 
-DB: `binance_links` টেবিল (user-প্রতি ১টা link, `UNIQUE(user_id)`) + `transactions.currency`
-কলাম + `trx_id/amount/fee` widening (BTC-র মতো 8-decimal crypto amount-র জন্য)।
-Binance event sources (official SAPI, HMAC SHA256): `/sapi/v1/payment/orders`,
-`/sapi/v1/c2c/orderMatch/listUserOrderHistory`, `/sapi/v1/capital/deposits/his`,
-`/sapi/v1/capital/withdraw/history`; link-verify: `/sapi/v1/account/status`।
+DB: `binance_links` টেবিল (`wallet_id` → `payment_apps.id`, user-প্রতি ১ link, `UNIQUE(user_id)`,
+api_secret AES-256-GCM-encrypted) + `transactions.currency` কলাম + `app_id` link +
+`trx_id/amount/fee/sender` widening। Binance wallet_type boot-এ auto-seed হয়
+(`code='binance'`, logo = repo `docs/assets/binance.png` raw URL)।
+
+Binance event sources (official SAPI, HMAC SHA256 — **2026-12 অনুযায়ী লাইভ-যাচাইকৃত শেপ**):
+`/sapi/v1/pay/transactions` (Pay/C2C transfer; প্রতি রো-তে নিজের `uid` → payer/receiver uid
+মিলিয়ে নিশ্চিত direction), `/sapi/v1/c2c/orderMatch/listUserOrderHistory` (SELL → BDT in,
+BUY → USDT in, COMPLETED only; `transactionType` param ইগনোর হয় তাই row-এর tradeType দিয়ে
+ফিল্টার), `/sapi/v1/capital/deposit/hisrec` (পুরনো `/capital/deposits/his` **বাতিল** — 404 দেয়),
+`/sapi/v1/capital/withdraw/history` (status 6 = completed); link-verify: `/sapi/v1/account/status`।

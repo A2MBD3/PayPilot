@@ -9,6 +9,17 @@
 
 ---
 
+## Web update — 2026-12-07 · Binance wallet (production restructure)
+
+### ⚡ Binance এখন একটা wallet — backend v1.26.0
+- **Binance কার্ড আর Home ট্যাবে নেই** — এখন এটা অন্য wallet-দের মতোই **Wallet → Add wallet** ফ্লোতে: wallet তালিকা থেকে **Binance** সিলেক্ট করলে নম্বরের বদলে **API key + API secret** (+ ঐচ্ছিক BDT/USDT rate) চাওয়া হয়, save করলেই Binance রিয়েল-টাইমে key verify করে wallet চালু হয়।
+- Wallet কার্ডে masked key, status, last sync ও error দেখায় — পাশে **Sync now**, **Update keys** ও **Remove**; এক অ্যাকাউন্টে একাধিক Binance wallet যোগ করা যায় না।
+- **সার্ভার-সাইড ইমপোর্ট আরও নির্ভুল** — আজকের লাইভ Binance API যাচাই অনুযায়ী endpoint সেট আপডেট: Pay/C2C transfer এখন `/sapi/v1/pay/transactions` থেকে (রো-তে থাকা নিজের uid দিয়ে **In/Out direction ১০০% নিশ্চিত**), deposit এখন `/sapi/v1/capital/deposit/hisrec` থেকে (পুরনো deposits/his endpoint Binance বাদ দিয়েছে); P2P Sell → `৳` in, P2P Buy → USDT in, transaction-এ wallet link (`app_id`) সহ।
+- transactions API এখন `currency` ফিল্ড দেয় — তাই `20 USDT` chip + `≈ ৳` approx সব জায়গায় ঠিকঠাক দেখায়।
+- Android অ্যাপ অপরিবর্তিত (web-first)।
+
+---
+
 ## Web update — 2026-12-07 · Binance (Personal) auto-check
 
 ### ⚡ ওয়েব প্যানেলে নতুন (backend v1.25.0)

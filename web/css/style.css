@@ -3322,16 +3322,17 @@ h1, h2, h3 { letter-spacing: -0.015em; }
 }
 
 /* ============================================================
-   Binance (Personal) — auto-check card + currency badges
+   Binance wallet — card rows + currency badges (v1.26.0)
    ============================================================ */
-.bn-card .bn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 10px 0 12px; }
-.bn-card .bn-row { background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.bn-card .bn-row span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-.bn-card .bn-row b { font-size: 13px; color: var(--fg-strong); word-break: break-all; }
+.bn-card .bn-grid, .bn-wallet .bn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 10px 0 12px; }
+.bn-card .bn-row, .bn-wallet .bn-row { background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.bn-card .bn-row span, .bn-wallet .bn-row span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.bn-card .bn-row b, .bn-wallet .bn-row b { font-size: 13px; color: var(--fg-strong); word-break: break-all; }
 .bn-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
 .bn-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-2); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 5px 12px; font-size: 12px; }
 .bn-chip b { color: var(--fg-strong); }
-.bn-card .bn-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.bn-card .bn-actions, .bn-wallet .bn-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.bn-wallet .bn-note { margin-top: 2px; }
 .bn-note { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 6px 0 0; }
 .bn-note b { color: var(--fg); }
 .bn-err { background: rgba(220, 38, 38, 0.12); border: 1px solid rgba(220, 38, 38, 0.4); color: #fca5a5; border-radius: 10px; padding: 8px 12px; font-size: 12px; margin: 8px 0; word-break: break-word; }
