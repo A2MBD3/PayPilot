@@ -3320,3 +3320,26 @@ h1, h2, h3 { letter-spacing: -0.015em; }
   .ppap-card, #pp-authpop { animation: none; }
   html { scroll-behavior: auto; }
 }
+
+/* ============================================================
+   Binance (Personal) — auto-check card + currency badges
+   ============================================================ */
+.bn-card .bn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 10px 0 12px; }
+.bn-card .bn-row { background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.bn-card .bn-row span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.bn-card .bn-row b { font-size: 13px; color: var(--fg-strong); word-break: break-all; }
+.bn-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.bn-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-2); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 5px 12px; font-size: 12px; }
+.bn-chip b { color: var(--fg-strong); }
+.bn-card .bn-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.bn-note { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 6px 0 0; }
+.bn-note b { color: var(--fg); }
+.bn-err { background: rgba(220, 38, 38, 0.12); border: 1px solid rgba(220, 38, 38, 0.4); color: #fca5a5; border-radius: 10px; padding: 8px 12px; font-size: 12px; margin: 8px 0; word-break: break-word; }
+.bn-card form .form-group { margin-bottom: 10px; }
+.bn-edit { margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.tx-amt { position: relative; }
+.cur-line { display: inline-flex; align-items: center; gap: 6px; }
+.cur-chip { display: inline-block; background: rgba(240, 185, 11, 0.14); border: 1px solid rgba(240, 185, 11, 0.45); color: #f5c73d; font-size: 10px; font-weight: 700; letter-spacing: .06em; border-radius: 6px; padding: 2px 7px; vertical-align: middle; }
+.tx-approx { display: block; font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+[data-theme="light"] .cur-chip { background: rgba(240, 185, 11, 0.12); color: #9a7a08; }
+[data-theme="light"] .bn-err { color: #b91c1c; }

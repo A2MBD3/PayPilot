@@ -48,6 +48,8 @@ const state = {
     paySearch: '',
   },
   payItems: [],
+  binance: null,
+  binanceAt: 0,
 };
 
 function showLogin() {
@@ -933,7 +935,165 @@ async function loadOverview() {
       </div>
     </div>
 
-    ${latestTx || newestUsers ? `<div class="dash-panels dash-panels-bottom">${latestPanel}</div>` : ''}`;
+    ${latestTx || newestUsers ? `<div class="dash-panels dash-panels-bottom">${latestPanel}</div>` : ''}
+    ${!isOwner ? '<div id="binance-slot" class="dash-panels dash-panels-bottom"></div>' : ''}`;
+  if (!isOwner) wireBinanceSlot();
+}
+
+/* ── Binance (Personal) auto-check — API-key poller, personal ledger ── */
+async function ensureBinanceLink(force) {
+  if (state.role === 'owner') return null;
+  const fresh = Date.now() - state.binanceAt < 60000;
+  if (state.binance && fresh && !force) return state.binance;
+  const { ok, body } = await api('/api/v1/portal/binance/link');
+  state.binance = ok ? (body.data || { connected: false }) : { connected: false, error: true };
+  state.binanceAt = Date.now();
+  return state.binance;
+}
+
+function fmtAsset(amount) {
+  return Number(amount || 0).toLocaleString('en-US', { maximumFractionDigits: 8 });
+}
+
+function txAmountHtml(t) {
+  const cur = String((t && t.currency) || '').toUpperCase();
+  if (cur && cur !== 'BDT') {
+    const rate = Number((state.binance && state.binance.bdtRate) || 0);
+    const approx = cur === 'USDT' && rate > 0
+      ? `<span class="tx-approx">≈ ${money((Number(t.amount) || 0) * rate)}</span>`
+      : '';
+    return `<div class="tx-amt"><span class="cur-line">${fmtAsset(t.amount)} <span class="cur-chip">${esc(cur)}</span></span>${approx}</div>`;
+  }
+  return `<div class="tx-amt">${money(t.amount)}</div>`;
+}
+
+function txFeeText(fee, cur) {
+  const c = String(cur || '').toUpperCase();
+  if (c && c !== 'BDT') return `${fmtAsset(fee)} ${c}`;
+  return money(fee);
+}
+
+function binanceCountChips(l) {
+  const counts = Array.isArray(l.counts) ? l.counts : [];
+  if (!counts.length) return '<div class="bn-note">No Binance transactions imported yet — use “Sync now”.</div>';
+  return `<div class="bn-chips">${counts.map((c) => `
+    <span class="bn-chip"><b>${num(c.c)}</b> ${esc(String(c.app_name || '').replace(/^Binance /, ''))}</span>`).join('')}</div>`;
+}
+
+function binanceCardHtml(l) {
+  if (!l || !l.connected) {
+    return `
+    <div class="section-card dash-panel bn-card">
+      <div class="sh"><h2>Binance (Personal)</h2>${l && l.error ? '<span class="badge badge-disabled">error</span>' : '<span class="badge badge-disabled">Not connected</span>'}</div>
+      <form id="bn-form" autocomplete="off">
+        <div class="form-group"><label for="bn-label">Label</label><input id="bn-label" maxlength="60" placeholder="Binance Personal" /></div>
+        <div class="form-group"><label for="bn-key">API key</label><input id="bn-key" maxlength="80" required placeholder="64-character API key" /></div>
+        <div class="form-group"><label for="bn-secret">API secret</label><input id="bn-secret" type="password" maxlength="80" required placeholder="64-character secret" /></div>
+        <div class="form-group"><label for="bn-rate">BDT per USDT (optional)</label><input id="bn-rate" inputmode="decimal" placeholder="122" /></div>
+        <div class="bn-actions"><button type="submit" class="btn btn-primary" id="bn-save">Connect</button></div>
+        <p class="bn-note">Binance → Profile → API Management → Create API → enable <b>Enable Reading</b> only. Read-only key — never enable withdrawals. Secret is AES-256-GCM encrypted on the server and never shown again. Pay / P2P / deposits / withdrawals auto-import as <b>personal</b> ledger entries.</p>
+      </form>
+    </div>`;
+  }
+  const err = l.lastError ? `<div class="bn-err">⚠ ${esc(l.lastError)}</div>` : '';
+  return `
+  <div class="section-card dash-panel bn-card">
+    <div class="sh"><h2>Binance (Personal)</h2><span class="badge badge-${l.status === 'active' ? 'active' : 'disabled'}">${esc(l.status || 'active')}</span></div>
+    <div class="bn-grid">
+      <div class="bn-row"><span>Label</span><b>${esc(l.label || '—')}</b></div>
+      <div class="bn-row"><span>API key</span><b>${esc(l.apiKeyMasked || '—')}</b></div>
+      <div class="bn-row"><span>BDT / USDT</span><b>${l.bdtRate ? esc(String(l.bdtRate)) : '—'}</b></div>
+      <div class="bn-row"><span>Last sync</span><b>${l.lastSyncAt ? fmtDate(l.lastSyncAt) : '—'}</b></div>
+    </div>
+    ${binanceCountChips(l)}
+    ${err}
+    <div class="bn-actions">
+      <button type="button" class="btn btn-sm btn-primary" data-act="bn-sync">Sync now</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-act="bn-edit">Edit</button>
+      <button type="button" class="btn btn-sm btn-danger" data-act="bn-unlink">Disconnect</button>
+    </div>
+    <form id="bn-edit-form" class="bn-edit hidden" autocomplete="off">
+      <div class="form-group"><label for="bn-elabel">Label</label><input id="bn-elabel" maxlength="60" value="${esc(l.label || '')}" /></div>
+      <div class="form-group"><label for="bn-erate">BDT per USDT</label><input id="bn-erate" inputmode="decimal" value="${l.bdtRate ? esc(String(l.bdtRate)) : ''}" placeholder="122" /></div>
+      <div class="bn-actions">
+        <button type="submit" class="btn btn-sm btn-primary">Save</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-act="bn-edit-cancel">Cancel</button>
+      </div>
+    </form>
+    <p class="bn-note">Auto-sync every 90 seconds · Pay / P2P Sell / P2P Buy / deposits / withdrawals are imported with the real transaction ID and locked to the personal ledger.</p>
+  </div>`;
+}
+
+function wireBinanceSlot() {
+  const slot = document.getElementById('binance-slot');
+  if (!slot) return;
+  ensureBinanceLink().then((l) => {
+    if (!slot.isConnected) return;
+    slot.innerHTML = binanceCardHtml(l);
+    const rerender = async () => {
+      await ensureBinanceLink(true);
+      if (slot.isConnected) slot.innerHTML = binanceCardHtml(state.binance);
+      wireBinanceSlot();
+    };
+    const form = document.getElementById('bn-form');
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('bn-save');
+      const label = document.getElementById('bn-label')?.value?.trim() || '';
+      const key = document.getElementById('bn-key')?.value?.trim() || '';
+      const secret = document.getElementById('bn-secret')?.value?.trim() || '';
+      const rate = document.getElementById('bn-rate')?.value?.trim() || '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Connecting…'; }
+      const { ok, body } = await api('/api/v1/portal/binance/link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ apiKey: key, apiSecret: secret, label, bdtRate: rate === '' ? null : Number(rate) }),
+      });
+      if (btn) { btn.disabled = false; btn.textContent = 'Connect'; }
+      if (!ok) { toast(body?.message || 'Connect failed', 'error'); return; }
+      toast('Binance connected — syncing now');
+      await rerender();
+    });
+    slot.querySelectorAll('[data-act]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const act = btn.getAttribute('data-act');
+        if (act === 'bn-sync') {
+          btn.disabled = true; btn.textContent = 'Syncing…';
+          const { ok, body } = await api('/api/v1/portal/binance/sync', { method: 'POST' });
+          btn.disabled = false; btn.textContent = 'Sync now';
+          if (!ok) { toast(body?.message || 'Sync failed', 'error'); return; }
+          const d = body?.data || {};
+          if (d.error && d.error !== 'NOT_LINKED') toast(`Sync warning: ${d.error}`, 'error');
+          toast(`Synced — imported ${d.imported ?? 0}, skipped ${d.skipped ?? 0}`);
+          await rerender();
+        } else if (act === 'bn-unlink') {
+          if (!window.confirm('Disconnect Binance? Imported transactions stay in your ledger.')) return;
+          const { ok, body } = await api('/api/v1/portal/binance/link', { method: 'DELETE' });
+          if (!ok) { toast(body?.message || 'Disconnect failed', 'error'); return; }
+          toast('Binance disconnected');
+          await rerender();
+        } else if (act === 'bn-edit') {
+          document.getElementById('bn-edit-form')?.classList.toggle('hidden');
+        } else if (act === 'bn-edit-cancel') {
+          document.getElementById('bn-edit-form')?.classList.add('hidden');
+        }
+      });
+    });
+    const eform = document.getElementById('bn-edit-form');
+    eform?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const label = document.getElementById('bn-elabel')?.value?.trim() || '';
+      const rate = document.getElementById('bn-erate')?.value?.trim() || '';
+      const { ok, body } = await api('/api/v1/portal/binance/link', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ label, bdtRate: rate === '' ? null : Number(rate) }),
+      });
+      if (!ok) { toast(body?.message || 'Update failed', 'error'); return; }
+      toast('Binance settings saved');
+      await rerender();
+    });
+  }).catch(() => {});
 }
 
 function num(v) {
@@ -1422,6 +1582,7 @@ async function loadTransactions() {
 async function fetchPayments() {
   const box = $('#pay-list');
   if (!box) return;
+  if (state.role !== 'owner') { await ensureBinanceLink(); }
   box.innerHTML = '<div class="empty">Loading…</div>';
   const qs = new URLSearchParams({ limit: '100' });
   // Payment statuses only — never attack/otp/expired noise
@@ -1510,7 +1671,7 @@ function renderPayList() {
     <article class="tx-card ${esc(t.status)}${(tooOld || isAttack) ? ' needs-review' : ''}${ledger ? ' ledger-' + esc(ledger) : ''}${!(showReviewBtns || showLedgerBtns) ? ' no-actions' : ''}" data-tx-id="${esc(t.id || '')}" data-trx="${esc(t.trx_id || '')}" tabindex="0">
       <div class="tx-main">
         <div class="tx-main-left">
-          <div class="tx-amt">${money(t.amount)}</div>
+          ${txAmountHtml(t)}
           <div class="tx-wallet-line">${esc(wallet)}${state.role === 'owner' && t.user_name ? ' · ' + esc(t.user_name) : ''}</div>
         </div>
         <div class="tx-main-right">
@@ -1527,7 +1688,7 @@ function renderPayList() {
           <div class="tx-d"><span>Sender</span><b data-copy-text="${esc(dash(t.sender))}">${esc(dash(t.sender))}</b></div>
           <div class="tx-d"><span>Receiver SIM</span><b data-copy-text="${esc(dash(t.receiver_number))}">${esc(dash(t.receiver_number))}</b></div>
           <div class="tx-d"><span>Received</span><b>${fmtDate(t.received_at)}</b></div>
-          ${t.fee != null && t.fee !== '' ? `<div class="tx-d"><span>Fee</span><b>${money(t.fee)}</b></div>` : ''}
+          ${t.fee != null && t.fee !== '' ? `<div class="tx-d"><span>Fee</span><b>${esc(txFeeText(t.fee, t.currency))}</b></div>` : ''}
           ${t.balance != null && t.balance !== '' ? `<div class="tx-d"><span>Balance</span><b>${money(t.balance)}</b></div>` : ''}
           ${t.order_id ? `<div class="tx-d"><span>Order</span><b data-copy-text="${esc(t.order_id)}">${esc(t.order_id)}</b></div>` : ''}
           ${t.device_name || t.device_id ? `<div class="tx-d"><span>Device</span><b>${esc(dash(t.device_name || t.device_id))}</b></div>` : ''}

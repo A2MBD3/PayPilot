@@ -9,6 +9,16 @@
 
 ---
 
+## Web update — 2026-12-07 · Binance (Personal) auto-check
+
+### ⚡ ওয়েব প্যানেলে নতুন (backend v1.25.0)
+- **Binance auto payment check** — personal account-এর জন্য: Dashboard → **Binance (Personal)** কার্ড থেকে read-only Binance **API key** লিংক করুন (শুধু *Enable Reading*), তারপর **Binance Pay / P2P (Buy + Sell) / Deposit / Withdrawal** ট্রানজেকশন সার্ভার নিজেই import করবে — প্রতিটায় আসল **transaction ID** সহ, duplicate আপনা-আপনা বাদ।
+- Import হওয়া রো যায় **personal ledger**-এ (gateway claim থেকে লক), amount-এর পাশে asset badge — যেমন `100 USDT` — আর ঐচ্ছিক **BDT/USDT rate** দিলে `≈ ৳` approx দেখায়।
+- সিকিউরিটি: secret **AES-256-GCM** এনক্রিপ্টেড থাকে, key শুধু masked দেখায়; ম্যানুয়াল **Sync now**, rate/label edit, disconnect — যখন খুশি; auto-sync প্রতি ৯০ সেকেন্ডে।
+- Android অ্যাপ এই রিলিজে অপরিবর্তিত (web-first) — অ্যাপে Binance ইন্টিগ্রেশন পরের ধাপে আসবে।
+
+---
+
 ## v1.9.0 — 2026-12-05 *(latest)*
 
 ### 🗄️ Backend moved to MySQL — "API unavailable" fixed at the root

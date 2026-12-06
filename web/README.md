@@ -10,7 +10,7 @@ cPanel-এ যে JS ফাইল লাইভ আছে সেটা এই স
 | --- | --- |
 | `index.html` | মেইন সাইট (login + dashboard shell + `?pair=` popup host) |
 | `config.js` | API base, Google client id, Telegram links |
-| `js/app.js` | সম্পূর্ণ ফ্রন্টএন্ড লজিক — dashboard, login, Google flow, এবং in-page **app-auth popup** (`?pair=…` → login-first → confirmation window: profile + device info + Approve/Deny) |
+| `js/app.js` | সম্পূর্ণ ফ্রন্টএন্ড লজিক — dashboard, login, Google flow, in-page **app-auth popup** (`?pair=…` → login-first → confirmation window: profile + device info + Approve/Deny), এবং **Binance (Personal)** auto-check কার্ড (API-key link, connect form, sync, disconnect, currency badge) |
 | `js/api.js` | session/JWT helper + fetch wrapper (app.js-এর ভেতরে bundle হয়) |
 | `css/style.css` | glass theme (dark + light), premium polish, responsive, popup styles |
 
@@ -44,3 +44,27 @@ app-auth.html       ← ৩ লাইনের redirect stub (পুরনো �
 
 `index.html`-এ asset version (`?v=YYYYMMDDNN`) bump করতে ভুলো না —
 CSS ও JS দুটোতেই।
+
+## Binance (Personal) auto-check — v1.25.0 (2026-12-07)
+
+Merchant dashboard-এ **Binance (Personal)** কার্ড: read-only Binance **API key** লিংক করলে
+Pay / P2P (Buy+Sell) / Deposit / Withdrawal transaction গুলো সার্ভার থেকে auto-import হয়
+(প্রতি ৯০ সেকেন্ডে poll + "Sync now" বাটন), প্রতিটা রো-তে আসল transaction ID (dedupe
+`UNIQUE(user_id, trx_id)`), ledger_type=**personal** (gateway claim লক), asset badge
+(`100 USDT`) + ঐচ্ছিক BDT/USDT rate দিলে `≈ ৳` approx।
+
+Maintainer endpoints (merchant session JWT দরকার, সব `/api/v1/portal`-এর নিচে):
+
+| Method | Path | কাজ |
+| --- | --- | --- |
+| GET | `/binance/link` | status: connected, masked key, rate, last sync, counts |
+| POST | `/binance/link` | `{apiKey, apiSecret, label?, bdtRate?}` — Binance-এ test call করে verify, secret AES-256-GCM encrypt হয় |
+| PUT | `/binance/link` | label / bdt_rate আপডেট |
+| POST | `/binance/sync` | এখনই sync — `{imported, skipped, error?}` |
+| DELETE | `/binance/link` | unlink (imported transaction থেকে যায়) |
+
+DB: `binance_links` টেবিল (user-প্রতি ১টা link, `UNIQUE(user_id)`) + `transactions.currency`
+কলাম + `trx_id/amount/fee` widening (BTC-র মতো 8-decimal crypto amount-র জন্য)।
+Binance event sources (official SAPI, HMAC SHA256): `/sapi/v1/payment/orders`,
+`/sapi/v1/c2c/orderMatch/listUserOrderHistory`, `/sapi/v1/capital/deposits/his`,
+`/sapi/v1/capital/withdraw/history`; link-verify: `/sapi/v1/account/status`।
