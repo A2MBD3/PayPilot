@@ -3344,3 +3344,9 @@ h1, h2, h3 { letter-spacing: -0.015em; }
 .tx-approx { display: block; font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 2px; }
 [data-theme="light"] .cur-chip { background: rgba(240, 185, 11, 0.12); color: #9a7a08; }
 [data-theme="light"] .bn-err { color: #b91c1c; }
+
+/* ── Binance gateway (v1.27.0) ── */
+.bn-gw { border-top: 1px dashed var(--border, #2a3040); margin-top: 12px; padding-top: 10px; }
+.bn-gw-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+.bn-gw-key { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; background: rgba(255,255,255,.03); border: 1px solid var(--border, #2a3040); border-radius: 10px; padding: 8px 12px; font-size: 12px; }
+.bn-gw-key b { word-break: break-all; }

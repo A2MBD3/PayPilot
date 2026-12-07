@@ -1011,6 +1011,7 @@ function binanceWalletCardHtml(a) {
         <div class="bn-grid">
           <div class="bn-row"><span>BDT / USDT</span><b>${bn.bdtRate ? esc(String(bn.bdtRate)) : '—'}</b></div>
           <div class="bn-row"><span>Last sync</span><b>${bn.lastSyncAt ? fmtDate(bn.lastSyncAt) : '—'}</b></div>
+          <div class="bn-row"><span>Binance Pay ID</span><b id="bn-payid-val">${bn.payId ? esc(String(bn.payId)) : '—'}</b></div>
         </div>
         ${err}
       </div>
@@ -1018,7 +1019,16 @@ function binanceWalletCardHtml(a) {
     <div class="bn-actions">
       <button type="button" class="btn btn-sm btn-primary" data-bn-sync="${esc(a.id)}">Sync now</button>
       <button type="button" class="btn btn-sm btn-ghost" data-bn-keys="${esc(a.id)}">Update keys</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-bn-payid="${esc(a.id)}">Pay ID</button>
       <button type="button" class="btn btn-danger btn-sm" data-del="${esc(a.id)}">Remove</button>
+    </div>
+    <div class="bn-gw">
+      <div class="bn-gw-head"><b>Binance Gateway</b><span class="badge badge-available">Unique-amount orders</span></div>
+      <p class="bn-note">Your website creates payment orders through the PayPilot API — clients send the exact unique amount to your Pay ID and the order auto-verifies within ~90 seconds.</p>
+      <div class="bn-actions">
+        <button type="button" class="btn btn-sm btn-primary" data-bn-gw="${esc(a.id)}">API keys</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-bn-orders="${esc(a.id)}">Orders</button>
+      </div>
     </div>
     <p class="bn-note">Pay / P2P Sell / P2P Buy / deposits / withdrawals import automatically with the real transaction ID, locked to the personal ledger.</p>
   </div>`;
@@ -1054,6 +1064,109 @@ function openBinanceKeysModal(app) {
     toast('Binance credentials updated — syncing now');
     closeModal();
     loadApps();
+  });
+}
+
+function openBinancePayIdModal(app) {
+  openModal(`
+    <h3>Binance Pay ID</h3>
+    <p class="modal-lead">Your clients send payments to this Pay ID. Find it in the Binance app: Pay → profile — the numeric Pay ID. Required for the payment gateway.</p>
+    <form id="bn-payid-form" class="form-stack" autocomplete="off">
+      <div class="form-group"><label>Pay ID *</label><input id="bnp-pid" required placeholder="e.g. 387912345" inputmode="numeric" /></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" id="modal-cancel">Cancel</button>
+        <button class="btn btn-cta" type="submit">Save</button>
+      </div>
+    </form>`);
+  $('#modal-cancel')?.addEventListener('click', closeModal);
+  api('/api/v1/portal/binance/link').then(({ ok, body }) => {
+    const d = ok ? (body?.data || {}) : {};
+    if (d.payId) { const el = $('#bnp-pid'); if (el) el.value = String(d.payId); }
+  });
+  $('#bn-payid-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pid = $('#bnp-pid').value.trim();
+    const { ok, body: b } = await api('/api/v1/portal/binance/pay-id', { method: 'POST', body: JSON.stringify({ pay_id: pid }) });
+    if (!ok) return toast(b?.message || 'Failed', 'error');
+    toast('Binance Pay ID saved');
+    closeModal();
+    loadApps();
+  });
+}
+
+function openBinanceGatewayModal(app) {
+  openModal(`
+    <h3>Gateway API keys</h3>
+    <p class="modal-lead">Server-to-server keys your website uses to call the PayPilot payment API (create / check / cancel orders). Header: X-PP-Key.</p>
+    <div id="bn-gw-list" class="form-stack"><div class="empty">Loading…</div></div>
+    <form id="bn-gw-create" class="form-stack" autocomplete="off">
+      <div class="form-group"><label>New key name</label><input id="bn-gw-name" maxlength="60" placeholder="Production server" /></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" id="modal-cancel">Close</button>
+        <button class="btn btn-cta" type="submit">Generate key</button>
+      </div>
+    </form>`);
+  const renderKeys = async () => {
+    const { ok, body } = await api('/api/v1/portal/gw/keys');
+    const box = $('#bn-gw-list');
+    if (!box) return;
+    if (!ok) { box.innerHTML = `<div class="empty">${esc(body?.message || 'Failed')}</div>`; return; }
+    const keys = body.data || [];
+    if (!keys.length) { box.innerHTML = '<div class="empty">No gateway keys yet</div>'; return; }
+    box.innerHTML = keys.map((k) => `
+      <div class="bn-gw-key">
+        <div><b>${esc(k.prefix)}</b> ${k.name ? `<span class="muted">· ${esc(k.name)}</span>` : ''} ${k.revoked ? '<span class="badge badge-disabled">revoked</span>' : '<span class="badge badge-available">active</span>'}</div>
+        <div class="muted" style="font-size:11px">${k.lastUsedAt ? 'Last used ' + fmtDate(k.lastUsedAt) : 'Never used'}</div>
+        ${!k.revoked ? `<button class="btn btn-danger btn-sm" data-gw-revoke="${esc(k.id)}">Revoke</button>` : ''}
+      </div>`).join('');
+    box.querySelectorAll('[data-gw-revoke]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const { ok: rok, body: rb } = await api(`/api/v1/portal/gw/keys/${btn.getAttribute('data-gw-revoke')}`, { method: 'DELETE' });
+        if (!rok) return toast(rb?.message || 'Failed', 'error');
+        toast('Key revoked');
+        renderKeys();
+      });
+    });
+  };
+  renderKeys();
+  $('#modal-cancel')?.addEventListener('click', closeModal);
+  $('#bn-gw-create')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { ok, body: b } = await api('/api/v1/portal/gw/keys', { method: 'POST', body: JSON.stringify({ name: $('#bn-gw-name').value.trim() || undefined }) });
+    if (!ok) return toast(b?.message || 'Failed', 'error');
+    const d = b.data || {};
+    const form = $('#bn-gw-create');
+    if (form) {
+      form.innerHTML = `
+        <div class="form-group"><label>Your new gateway key — copy it now, it is shown only once</label><div class="mono-box">${esc(d.key || '')}</div></div>
+        <div class="modal-actions"><button class="btn btn-primary" type="button" id="bn-gw-copy">Copy</button><button class="btn btn-ghost" type="button" id="modal-cancel">Done</button></div>`;
+      $('#bn-gw-copy')?.addEventListener('click', async () => { await navigator.clipboard.writeText(d.key || ''); toast('Copied'); });
+      $('#modal-cancel')?.addEventListener('click', closeModal);
+    }
+    renderKeys();
+  });
+}
+
+function openBinanceOrdersModal(app) {
+  openModal(`
+    <h3>Gateway orders</h3>
+    <p class="modal-lead">Latest payment orders created through the PayPilot API.</p>
+    <div id="bn-gw-orders" class="form-stack"><div class="empty">Loading…</div></div>
+    <div class="modal-actions"><button class="btn btn-ghost" type="button" id="modal-cancel">Close</button></div>`);
+  $('#modal-cancel')?.addEventListener('click', closeModal);
+  api('/api/v1/portal/gw/orders?limit=20').then(({ ok, body }) => {
+    const box = $('#bn-gw-orders');
+    if (!box) return;
+    if (!ok) { box.innerHTML = `<div class="empty">${esc(body?.message || 'Failed')}</div>`; return; }
+    const orders = body.data || [];
+    if (!orders.length) { box.innerHTML = '<div class="empty">No orders yet — create one from your website via the PayPilot API</div>'; return; }
+    const stBadge = (s) => `<span class="badge badge-${s === 'PAID' ? 'available' : s === 'OPEN' ? 'warn' : 'disabled'}">${esc(s)}</span>`;
+    box.innerHTML = orders.map((o) => `
+      <div class="bn-gw-key">
+        <div><b>${esc(o.merchant_order_id)}</b> · ${esc(o.amount)} ${esc(o.currency)} ${stBadge(o.status)}</div>
+        <div class="muted" style="font-size:11px">created ${fmtDate(o.created_at)} · expires ${fmtDate(o.expires_at)}${o.paid_at ? ' · paid ' + fmtDate(o.paid_at) : ''}</div>
+        ${o.trx_id ? `<div class="muted" style="font-size:11px">trx: ${esc(o.trx_id)}</div>` : ''}
+      </div>`).join('');
   });
 }
 
@@ -3236,7 +3349,20 @@ async function loadOwnerWallets() {
       </div>
       <button class="btn btn-cta btn-sm" id="btn-open-wt-create" type="button">+ Add app</button>
     </div>
+    <div class="lt-card" id="gw-settings">
+      <div class="lt-card-title">Binance Gateway</div>
+      <p class="lt-card-desc">Gateway payment orders auto-expire when clients don't pay in time. Default window in minutes (1-1440).</p>
+      <div class="form-group" style="max-width:220px"><label>Default order expiry (minutes)</label><input id="gw-expiry" inputmode="numeric" placeholder="30" /></div>
+      <button class="btn btn-primary btn-sm" id="gw-expiry-save" type="button">Save</button>
+    </div>
     <div id="wallet-types-list"></div>`;
+  api('/api/v1/admin/settings/gw').then(({ ok, body }) => { if (ok) { const el = $('#gw-expiry'); if (el) el.value = String((body?.data || {}).default_expiry_min ?? 30); } });
+  $('#gw-expiry-save')?.addEventListener('click', async () => {
+    const v = Number($('#gw-expiry').value);
+    const { ok, body: b } = await api('/api/v1/admin/settings/gw', { method: 'PUT', body: JSON.stringify({ default_expiry_min: v }) });
+    if (!ok) return toast(b?.message || 'Failed', 'error');
+    toast('Gateway settings saved');
+  });
   $('#btn-open-wt-create')?.addEventListener('click', openCreateWalletTypeModal);
 
   const box = $('#wallet-types-list');
@@ -3747,6 +3873,37 @@ async function loadApps() {
     });
   });
 
+  if (items.some((x) => String(x.provider || '').toLowerCase() === 'binance')) {
+    api('/api/v1/portal/binance/link').then(({ ok, body }) => {
+      if (!ok) return;
+      const d = body?.data || {};
+      state.binanceLink = d;
+      const el = $('#bn-payid-val');
+      if (el) el.textContent = d.payId || '—';
+    });
+  }
+
+  box.querySelectorAll('[data-bn-payid]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const app = items.find((x) => x.id === btn.getAttribute('data-bn-payid'));
+      if (app) openBinancePayIdModal(app);
+    });
+  });
+
+  box.querySelectorAll('[data-bn-gw]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const app = items.find((x) => x.id === btn.getAttribute('data-bn-gw'));
+      if (app) openBinanceGatewayModal(app);
+    });
+  });
+
+  box.querySelectorAll('[data-bn-orders]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const app = items.find((x) => x.id === btn.getAttribute('data-bn-orders'));
+      if (app) openBinanceOrdersModal(app);
+    });
+  });
+
   box.querySelectorAll('[data-del]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const id = btn.getAttribute('data-del');
@@ -3794,6 +3951,7 @@ function openCreateAppModal(typeOpts) {
         <div class="form-group"><label>API key *</label><input id="app-bn-key" maxlength="80" required placeholder="64-character read-only API key" autocomplete="off" /></div>
         <div class="form-group"><label>API secret *</label><input id="app-bn-secret" type="password" maxlength="80" required placeholder="64-character secret" autocomplete="new-password" /></div>
         <div class="form-group"><label>BDT per USDT (optional)</label><input id="app-bn-rate" inputmode="decimal" placeholder="122" /></div>
+        <div class="form-group"><label>Binance Pay ID (optional)</label><input id="app-bn-payid" inputmode="numeric" placeholder="387912345 — needed for the payment gateway" /></div>
         <p class="bn-note">Binance → Profile → API Management → Create API → enable <b>Enable Reading</b> only. Read-only key — never enable withdrawals. The secret is AES-256-GCM encrypted on the server and never shown again. Pay / P2P / deposits / withdrawals import automatically every 90 seconds as personal ledger entries.</p>`;
     } else {
       box.innerHTML = `<div class="form-group"><label>Number *</label><input id="app-wallet" required placeholder="01XXXXXXXXX" /></div>`;
@@ -3806,8 +3964,10 @@ function openCreateAppModal(typeOpts) {
     e.preventDefault();
     const prov = String($('#app-provider').value || '').toLowerCase();
     let payload;
+    let bnPayId = '';
     if (prov === 'binance') {
       const rate = $('#app-bn-rate')?.value?.trim() || '';
+      bnPayId = $('#app-bn-payid')?.value?.trim() || '';
       payload = {
         provider: 'binance',
         name: $('#app-name').value.trim() || undefined,
@@ -3827,6 +3987,10 @@ function openCreateAppModal(typeOpts) {
       body: JSON.stringify(payload),
     });
     if (!ok) return toast(b?.message || 'Failed', 'error');
+    if (prov === 'binance' && bnPayId) {
+      const r2 = await api('/api/v1/portal/binance/pay-id', { method: 'POST', body: JSON.stringify({ pay_id: bnPayId }) });
+      if (!r2.ok) toast(r2.body?.message || 'Wallet saved, but Pay ID save failed', 'error');
+    }
     toast(prov === 'binance' ? 'Binance wallet added — syncing now' : 'Wallet saved');
     closeModal();
     loadApps();

@@ -9,6 +9,18 @@
 
 ---
 
+## Web update — 2026-12-07 · Binance Merchant Gateway (ইউনিক-অ্যামাউন্ট)
+
+### ⚡ মার্চেন্টের ক্লায়েন্ট এখন PayPilot API দিয়ে পেমেন্ট নেবে — backend v1.27.0
+- **নতুন পেমেন্ট ফ্লো**: মার্চেন্টের ওয়েবসাইট PayPilot API-তে অর্ডার ক্রিয়েট করে (`$20` লিখলেই হয়) → PayPilot ইউনিক সাফিক্স যোগ করে (`20.0041531`) → ক্লায়েন্ট ঠিক ওই অ্যামাউন্টটাই মার্চেন্টের Binance Pay ID-তে পাঠায় → ৯০ সেকেন্ডের poller ধরে ফেলে **অর্ডার অটো PAID** → মার্চেন্টের সার্ভার PayPilot-কে poll করে status জানে। TrxID paste কিছুই লাগে না।
+- **গেটওয়ে API**: `POST/GET /api/v1/gw/orders`, `POST /api/v1/gw/orders/:id/cancel` — auth `X-PP-Key: ppgw_…` (মার্চেন্ট প্যানেলের Binance wallet কার্ড থেকে জেনারেট; একবারই দেখায়, শুধু sha256 hash থাকে)। order create ম্যাজিক: একই `merchant_order_id`-তে retry করলে একই অর্ডার (idempotent), পেমেন্টের আসল `trx_id` + `paid_at` PAID অর্ডারে জমা হয় — দ্বিতীয়বার ক্লেইম অসম্ভব।
+- **মার্চেন্ট আইসোলেশন**: এক Binance অ্যাকাউন্ট এক merchant-ই লিংক করতে পারে (UNIQUE key-hash, 409 `BN_KEY_IN_USE`) — দুই মার্চেন্টের ইউনিক অ্যামাউন্ট কাকতালীয় সমান হলেও পেমেন্ট যায় যার অ্যাকাউন্টে ঢুকেছে, অন্যজন দেখতেই পারে না।
+- **Expiry**: ডিফল্ট ৩০ মিনিট — owner প্যানেলের Wallets → **Binance Gateway** কার্ড থেকে পরিবর্তনযোগ্য (1–1440 মিনিট); প্রতি অর্ডারে `expiry_minutes` override; সময় শেষে অর্ডার অটো EXPIRED। **Cancel API** খোলা অর্ডার বাতিল করে।
+- **ওয়েব প্যানেল**: Binance wallet কার্ডে **Pay ID** সেট/এডিট, **API keys** ম্যানেজমেন্ট ও **Orders** লিস্ট; Add wallet মোডালে Binance Pay ID ফিল্ড।
+- লাইভ ভেরিফায়েড: sandbox logic test ৪১/৪১, রিয়েল merchant অ্যাকাউন্টে full E2E ২২/২২, UI E2E (owner + merchant) পাস। Android অ্যাপ অপরিবর্তিত।
+
+---
+
 ## Web update — 2026-12-07 · Binance wallet (production restructure)
 
 ### ⚡ Binance এখন একটা wallet — backend v1.26.0
