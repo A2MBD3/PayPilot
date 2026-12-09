@@ -357,7 +357,6 @@ img { max-width: 100%; }
 }
 
 .side-brand svg { width: 34px; height: 34px; flex-shrink: 0; }
-.side-brand svg rect { fill: var(--accent); }
 
 .side-brand-name {
   font-size: 17px;
@@ -791,7 +790,6 @@ select option { background: var(--surface-solid); color: var(--fg); }
 
 .login-logo { display: inline-flex; margin-bottom: 12px; }
 .login-logo svg { width: 52px; height: 52px; filter: drop-shadow(0 8px 14px rgba(109, 40, 217, 0.4)); }
-.login-logo svg rect { fill: var(--accent); }
 
 .login-brand h1 {
   margin: 0 0 4px;
