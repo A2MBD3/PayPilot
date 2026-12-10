@@ -744,6 +744,28 @@ select option { background: var(--surface-solid); color: var(--fg); }
 
 .login-body { min-height: 100vh; }
 
+/* Login typography (v=2026121002): compact Inter for the whole login page;
+   the in-box hint (placeholder) uses a different face (Hind Siliguri) and a
+   visibly smaller size. Scoped to .login-body so the dashboard is untouched. */
+.login-body {
+  font-family: 'Inter', 'Hind Siliguri', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.login-body label { font-size: 12px; }
+.login-body .link-btn { font-size: 12px; }
+.login-body input, .login-body select, .login-body textarea {
+  font-size: 14px;              /* also wins over the 16px phone rule (higher specificity) */
+  line-height: 1.35;
+}
+.login-body input::placeholder, .login-body textarea::placeholder {
+  font-family: 'Hind Siliguri', 'Inter', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  opacity: 0.9;
+}
+
 .login-page {
   min-height: 100vh;
   min-height: 100dvh;           /* keyboard-safe on small phones */
@@ -788,8 +810,8 @@ select option { background: var(--surface-solid); color: var(--fg); }
 
 .login-brand { text-align: center; margin-bottom: 22px; }
 
-.login-logo { display: inline-flex; margin-bottom: 12px; }
-.login-logo img { width: 52px; height: 52px; border-radius: 12px; filter: drop-shadow(0 8px 14px rgba(16, 185, 129, 0.35)); }
+.login-logo { display: inline-flex; margin-bottom: 14px; }
+.login-logo img { width: 76px; height: 76px; border-radius: 18px; filter: drop-shadow(0 10px 18px rgba(16, 185, 129, 0.38)); }
 
 .login-brand h1 {
   margin: 0 0 4px;
@@ -799,9 +821,9 @@ select option { background: var(--surface-solid); color: var(--fg); }
   color: var(--fg-strong);
 }
 
-.login-brand p { margin: 0; font-size: 12.5px; color: var(--muted); }
+.login-brand p { margin: 0; font-size: 12px; color: var(--muted); }
 
-.login-submit { margin-top: 4px; padding: 13px 16px; font-size: 15px; font-weight: 700; border-radius: 14px; }
+.login-submit { margin-top: 4px; padding: 12px 16px; font-size: 14px; font-weight: 700; border-radius: 14px; }
 
 /* Optional: demo-style "PA" logo tile.
    Use <div class="logo-box"><span>PA</span></div> instead of the SVG. */
@@ -3297,7 +3319,7 @@ h1, h2, h3 { letter-spacing: -0.015em; }
 @media (max-height: 560px) and (orientation: landscape) {
   .login-card { max-width: 420px; padding: 18px 22px 16px; }
   .login-brand { margin-bottom: 12px; }
-  .login-logo img { width: 40px; height: 40px; }
+  .login-logo img { width: 56px; height: 56px; }
   .ppap-card { max-height: calc(100dvh - 20px); }
 }
 
