@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1120" />
+  <meta name="robots" content="noindex" />
+  <title>PayPilot app — sign in</title>
+  <link rel="icon" type="image/png" href="/logo.png?v=2026121001" />
+  <style>
+    :root {
+      --bg: #0B1120; --card: #111A2E; --border: #1E2A44; --ink: #E7ECF8;
+      --muted: #93A0BC; --brand: #10B981; --brand-dark: #059669; --bad: #F87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; background: var(--bg); color: var(--ink);
+      font-family: Inter, "Hind Siliguri", -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card {
+      width: 100%; max-width: 400px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 30px 26px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,.45);
+    }
+    .brand-logo { margin: 0 auto 14px; width: 56px; height: 56px; }
+    h1 { font-size: 21px; font-weight: 700; letter-spacing: -.2px; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 6px; line-height: 1.5; }
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; border-radius: 14px; border: 1px solid transparent;
+      font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer;
+      padding: 13px 16px; transition: filter .15s ease, opacity .15s ease;
+    }
+    .btn:disabled { opacity: .55; cursor: default; }
+    .btn-google { background: #fff; color: #1f2937; }
+    .btn-google:hover { filter: brightness(.96); }
+    .btn-primary { background: var(--brand); color: #04231A; }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-danger { background: rgba(248,113,113,.12); color: var(--bad); border-color: rgba(248,113,113,.4); }
+    .btn-danger:hover { filter: brightness(1.15); }
+    .btn-ghost { background: transparent; color: var(--muted); border-color: var(--border); }
+    .btn-ghost:hover { color: var(--ink); }
+    .btn + .btn { margin-top: 12px; }
+    .divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 11.5px; margin: 18px 0; }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .note { font-size: 11.5px; color: var(--muted); margin-top: 14px; line-height: 1.55; }
+    .alert { border-radius: 12px; padding: 11px 14px; font-size: 13px; text-align: left; margin-bottom: 14px; }
+    .alert-error { background: rgba(248,113,113,.12); border: 1px solid rgba(248,113,113,.4); color: var(--bad); }
+    .alert-ok { background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.45); color: var(--brand); }
+    .hidden { display: none !important; }
+    .link-cancel { display: inline-block; margin-top: 16px; color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+    .link-cancel:hover { color: var(--ink); }
+    /* ---- login form ---- */
+    .fld { text-align: left; margin-top: 14px; }
+    .fld label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .fld input {
+      width: 100%; background: #0B1120; border: 1px solid var(--border); color: var(--ink);
+      border-radius: 12px; padding: 12px 14px; font: inherit; font-size: 16px; /* 16px: no iOS zoom */
+    }
+    .fld input:focus { outline: none; border-color: var(--brand); }
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 58px; }
+    .pw-toggle {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      background: transparent; border: 0; color: var(--muted); font: inherit;
+      font-size: 12px; font-weight: 600; cursor: pointer; padding: 8px 10px; border-radius: 8px;
+    }
+    .pw-toggle:hover { color: var(--ink); }
+    #st-login .btn-primary { margin-top: 18px; }
+    /* ---- confirmation window ---- */
+    .profile {
+      display: flex; align-items: center; gap: 12px; text-align: left;
+      background: #0B1120; border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-top: 18px;
+    }
+    .avatar {
+      width: 44px; height: 44px; border-radius: 50%; flex: 0 0 44px;
+      background: linear-gradient(135deg, #10B981, #059669); color: #04231A;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 19px; font-weight: 800;
+    }
+    .pf-text { min-width: 0; flex: 1; }
+    .pf-name { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pf-mail { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .plan-chip {
+      flex: 0 0 auto; font-size: 10.5px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase;
+      background: rgba(16,185,129,.14); border: 1px solid rgba(16,185,129,.4);
+      color: var(--brand); border-radius: 999px; padding: 4px 9px;
+    }
+    .device {
+      text-align: left; background: #0B1120; border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-top: 12px;
+    }
+    .device-title { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .dev-row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 4px 0; }
+    .dev-row span { color: var(--muted); }
+    .dev-row b { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+    .dev-code {
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+      font-size: 12px; color: var(--muted); line-height: 1.5;
+    }
+    .dev-code b { color: var(--brand); font-size: 14px; letter-spacing: 2.5px; font-variant-numeric: tabular-nums; }
+    #st-confirm .btn-primary { margin-top: 16px; }
+    .spinner { width: 38px; height: 38px; margin: 16px auto 4px; border-radius: 50%;
+      border: 3px solid var(--border); border-top-color: var(--brand); animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .okmark { width: 44px; height: 44px; margin: 12px auto 6px; border-radius: 50%;
+      background: rgba(16,185,129,.15); display: flex; align-items: center; justify-content: center; }
+    .badmark { width: 44px; height: 44px; margin: 12px auto 6px; border-radius: 50%;
+      background: rgba(248,113,113,.15); display: flex; align-items: center; justify-content: center; }
+    .expmark { width: 44px; height: 44px; margin: 12px auto 6px; border-radius: 50%;
+      background: rgba(147,160,188,.14); display: flex; align-items: center; justify-content: center; }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <img class="brand-logo" src="/logo.png?v=2026121001" alt="PayPilot logo" />
+    <h1 id="title">PayPilot</h1>
+    <p class="sub" id="subtitle">Connecting to the PayPilot app…</p>
+
+    <div id="alert" class="alert alert-error hidden" role="alert"></div>
+
+    <!-- ============ boot ============ -->
+    <div id="st-boot">
+      <div class="spinner" aria-hidden="true"></div>
+    </div>
+
+    <!-- ============ 1) standard login (not signed in) ============ -->
+    <div id="st-login" class="hidden">
+      <form id="login-form" novalidate>
+        <div class="fld">
+          <label for="login-user">Email or username</label>
+          <input id="login-user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" />
+        </div>
+        <div class="fld">
+          <label for="login-pass">Password</label>
+          <div class="pw-wrap">
+            <input id="login-pass" type="password" autocomplete="current-password" />
+            <button type="button" id="pw-toggle" class="pw-toggle" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <button type="submit" id="login-btn" class="btn btn-primary">Sign in</button>
+      </form>
+      <div class="divider">or</div>
+      <button type="button" id="btn-google" class="btn btn-google" aria-label="Continue with Google">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.57 5.57 0 0 1-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09A11.99 11.99 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.29A7.2 7.2 0 0 1 4.89 12c0-.8.14-1.57.38-2.29V6.62H1.29a12 12 0 0 0 0 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.69 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg>
+        <span>Continue with Google</span>
+      </button>
+      <p class="note">Your Google account becomes your PayPilot account — the same one you use on paypilot.crxmod.top. Password can be set later from the dashboard (Me → Security).</p>
+      <a class="link-cancel" href="paypilot://open">Cancel and open the app</a>
+    </div>
+
+    <!-- ============ 2) confirmation window (signed in) ============ -->
+    <div id="st-confirm" class="hidden">
+      <div class="profile">
+        <div class="avatar" id="pf-avatar">?</div>
+        <div class="pf-text">
+          <div class="pf-name" id="pf-name">—</div>
+          <div class="pf-mail" id="pf-mail">—</div>
+        </div>
+        <span class="plan-chip" id="pf-plan">—</span>
+      </div>
+      <div class="device">
+        <div class="device-title">Device requesting access</div>
+        <div class="dev-row"><span>Device</span><b id="dv-name">—</b></div>
+        <div class="dev-row"><span>Android</span><b id="dv-android">—</b></div>
+        <div class="dev-row"><span>PayPilot app</span><b id="dv-app">—</b></div>
+        <div class="dev-code">Pairing code <b id="dv-code">— — — — — —</b><br>match it with the code shown in your app.</div>
+      </div>
+      <button type="button" id="btn-approve" class="btn btn-primary">Approve device</button>
+      <button type="button" id="btn-deny" class="btn btn-danger">Deny</button>
+      <a class="link-cancel" href="paypilot://open">Cancel and open the app</a>
+    </div>
+
+    <!-- ============ approved ============ -->
+    <div id="st-approved" class="hidden">
+      <div class="okmark"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div>
+      <h1>Device approved</h1>
+      <p class="sub" id="approved-sub">Signing the PayPilot app in…</p>
+      <a class="btn btn-primary" href="paypilot://open">Open the app</a>
+    </div>
+
+    <!-- ============ denied ============ -->
+    <div id="st-denied" class="hidden">
+      <div class="badmark"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="none" stroke="#F87171" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></div>
+      <h1>Request denied</h1>
+      <p class="sub">The device was not signed in. The app will show “Login rejected” — you can close this page.</p>
+      <a class="btn btn-ghost" href="paypilot://open">Back to the app</a>
+    </div>
+
+    <!-- ============ expired / not found ============ -->
+    <div id="st-expired" class="hidden">
+      <div class="expmark"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="9" fill="none" stroke="#93A0BC" stroke-width="1.8"/><path fill="none" stroke="#93A0BC" stroke-width="1.8" stroke-linecap="round" d="M12 7v5l3 2"/></svg></div>
+      <h1>Request expired</h1>
+      <p class="sub">This connection request is no longer valid. Open the PayPilot app and start again.</p>
+      <a class="btn btn-ghost" href="paypilot://open">Open the app</a>
+    </div>
+  </div>
+
+  <script src="/config.js?v=2026120601"></script>
+  <script>
+    (function () {
+      'use strict';
+      /* ==================================================================
+         PayPilot bridge page v3 (2026-12-05)
+         Flow: pair/info -> (not signed in? standard login : confirmation
+         window with account profile + device info + Approve/Deny) ->
+         claim/reject -> deep link back to the app.
+         ================================================================== */
+      var qs = new URLSearchParams(location.search);
+      var poll = (qs.get('pair') || '').trim();
+      if (!poll) { location.replace('index.html'); return; }
+
+      var api = (window.PAYPILOT_API_BASE || 'https://paypilot.crxmod.top/api').replace(/\/$/, '');
+      var T_KEY = 'paypilot_token', U_KEY = 'paypilot_user', A_KEY = 'paypilot_activity';
+      var device = null, code = '', profile = null;
+
+      var $ = function (id) { return document.getElementById(id); };
+      var alertBox = $('alert');
+      var VIEWS = ['st-boot', 'st-login', 'st-confirm', 'st-approved', 'st-denied', 'st-expired'];
+
+      function esc(v) {
+        return String(v == null ? '' : v)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function show(id) { VIEWS.forEach(function (v) { $(v).classList.toggle('hidden', v !== id); }); }
+      function fail(msg, kind) {
+        alertBox.classList.remove('hidden');
+        alertBox.className = 'alert ' + (kind === 'ok' ? 'alert-ok' : 'alert-error');
+        alertBox.textContent = msg;
+      }
+      function clearAlert() { alertBox.classList.add('hidden'); }
+      function setTitle(t, s) { $('title').textContent = t; $('subtitle').textContent = s; }
+
+      /* ---------- session helpers (mirrors js/api.js) ---------- */
+      function getToken() { try { return localStorage.getItem(T_KEY) || ''; } catch (e) { return ''; } }
+      function jwtExp(tok) {
+        try {
+          var p = String(tok).split('.')[1] || '';
+          p = atob(p.replace(/-/g, '+').replace(/_/g, '/'));
+          return (JSON.parse(p).exp || 0) * 1000;
+        } catch (e) { return 0; }
+      }
+      function hasSession() {
+        var t = getToken();
+        if (!t) return false;
+        var e = jwtExp(t);
+        return !(e && e < Date.now());
+      }
+      function getUser() { try { return JSON.parse(localStorage.getItem(U_KEY) || 'null'); } catch (e) { return null; } }
+      function setSession(token, user) {
+        try {
+          localStorage.setItem(T_KEY, token);
+          localStorage.setItem(U_KEY, JSON.stringify(user || {}));
+          localStorage.setItem(A_KEY, String(Date.now()));
+        } catch (e) {}
+      }
+      function clearSession() {
+        [T_KEY, U_KEY, A_KEY].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      }
+
+      /* ---------- api ---------- */
+      function postJson(path, body, token) {
+        var headers = { 'Content-Type': 'application/json' };
+        if (token) headers.Authorization = 'Bearer ' + token;
+        return fetch(api + path, { method: 'POST', headers: headers, body: JSON.stringify(body || {}) })
+          .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }); })
+          .catch(function () { return { status: 0, body: null }; });
+      }
+      function getJson(path, token) {
+        var headers = {};
+        if (token) headers.Authorization = 'Bearer ' + token;
+        return fetch(api + path, { headers: headers })
+          .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }); })
+          .catch(function () { return { status: 0, body: null }; });
+      }
+
+      function openAppSoon() {
+        setTimeout(function () {
+          try { window.location.href = 'paypilot://open'; } catch (e) {}
+        }, 700);
+      }
+
+      /* ---------- views ---------- */
+      function viewExpired() {
+        setTitle('Connection request', 'This request is no longer available.');
+        show('st-expired');
+      }
+      function viewDenied() {
+        setTitle('Request denied', 'The device was not signed in.');
+        show('st-denied');
+      }
+      function viewApproved(already) {
+        $('approved-sub').textContent = already
+          ? 'This device was already approved — returning to the app…'
+          : 'Signing the PayPilot app in…';
+        setTitle('All set', 'The PayPilot app is signed in.');
+        show('st-approved');
+        openAppSoon();
+      }
+
+      function fillProfile(p) {
+        var name = (p && (p.name || p.username)) || 'Account';
+        var mail = (p && (p.email || p.username)) || '';
+        var plan = p && p.plan && p.plan.name ? p.plan.name : 'Merchant';
+        $('pf-name').textContent = name;
+        $('pf-mail').textContent = mail;
+        $('pf-plan').textContent = plan;
+        $('pf-avatar').textContent = (name.trim()[0] || 'P').toUpperCase();
+      }
+      function fillDevice() {
+        var d = device || {};
+        var devName = d.name || d.model || '';
+        $('dv-name').textContent = devName || 'Unknown device';
+        $('dv-android').textContent = d.android || '—';
+        $('dv-app').textContent = d.app ? ('v' + String(d.app).replace(/^v/, '')) : '—';
+        $('dv-code').textContent = code ? code.split('').join(' ') : '— — — — — —';
+      }
+
+      function viewConfirm() {
+        clearAlert();
+        setTitle('Connect the app?', 'A PayPilot device wants to sign in with your account.');
+        fillProfile(profile || getUser());
+        fillDevice();
+        var btn = $('btn-approve'), deny = $('btn-deny');
+        btn.disabled = false; btn.textContent = 'Approve device';
+        deny.disabled = false; deny.textContent = 'Deny';
+        show('st-confirm');
+      }
+
+      function viewLogin() {
+        clearAlert();
+        var dname = device && (device.name || device.model) ? String(device.name || device.model) : '';
+        setTitle('Sign in to PayPilot', dname
+          ? 'Sign in to connect “' + dname + '” to your PayPilot account.'
+          : 'Sign in to connect the PayPilot app to your account.');
+        var u = $('login-user'), p = $('login-pass'), b = $('login-btn');
+        b.disabled = false; b.textContent = 'Sign in';
+        show('st-login');
+        try { (u.value ? p : u).focus(); } catch (e) {}
+      }
+
+      /* ---------- routing ---------- */
+      function route() {
+        if (!hasSession()) { viewLogin(); return; }
+        // refresh profile (name/email/plan); fall back to cached user
+        getJson('/api/v1/auth/me', getToken()).then(function (res) {
+          var data = res.body && res.body.success ? res.body.data : null;
+          if (res.status === 401 || (res.body && res.body.code === 'TOKEN_REVOKED')) {
+            clearSession(); viewLogin(); return;
+          }
+          if (data && data.role === 'owner') {
+            clearSession();
+            fail('Merchant accounts only — the PayPilot app signs in with a merchant account. Sign in again.');
+            viewLogin(); return;
+          }
+          if (data) {
+            profile = data;
+            try { localStorage.setItem(U_KEY, JSON.stringify(data)); } catch (e) {}
+          } else {
+            profile = getUser();
+          }
+          viewConfirm();
+        });
+      }
+
+      /* ---------- pair/info -> route ---------- */
+      getJson('/api/v1/auth/pair/info?poll=' + encodeURIComponent(poll), '').then(function (res) {
+        if (res.status === 404) { viewExpired(); return; }
+        var d = res.body && res.body.success ? res.body.data : null;
+        if (!d) { viewExpired(); return; }
+        if (d.status === 'rejected') { viewDenied(); return; }
+        if (d.status === 'approved') { viewApproved(true); return; }
+        if (d.status === 'pending') {
+          device = d.device || null;
+          code = d.code || '';
+          route();
+          return;
+        }
+        viewExpired();
+      });
+
+      /* ---------- password sign-in (standard login) ---------- */
+      $('login-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var u = ($('login-user').value || '').trim();
+        var p = $('login-pass').value || '';
+        var b = $('login-btn');
+        if (!u || !p) { fail('Enter your email/username and password.'); return; }
+        b.disabled = true; b.textContent = 'Signing in…';
+        postJson('/api/v1/auth/login', { username: u, password: p }).then(function (res) {
+          var data = res.body && res.body.success ? res.body.data : null;
+          if (!data || !data.token) {
+            b.disabled = false; b.textContent = 'Sign in';
+            fail((res.body && res.body.message) || 'Invalid email/username or password.');
+            return;
+          }
+          if (data.role === 'owner' || (data.user && data.user.role === 'owner')) {
+            b.disabled = false; b.textContent = 'Sign in';
+            fail('Merchant accounts only — the PayPilot app signs in with a merchant account.');
+            return;
+          }
+          setSession(data.token, data.user || {});
+          route();
+        });
+      });
+      $('pw-toggle').addEventListener('click', function () {
+        var f = $('login-pass'), t = $('pw-toggle');
+        var showPw = f.type === 'password';
+        f.type = showPw ? 'text' : 'password';
+        t.textContent = showPw ? 'Hide' : 'Show';
+      });
+
+      /* ---------- Google (browser OAuth, returns via index bridge) ---------- */
+      $('btn-google').addEventListener('click', function () {
+        var clientId = window.PAYPILOT_GOOGLE_CLIENT_ID;
+        if (!clientId) { fail('Google sign-in is not configured.'); return; }
+        var state = Array.from(crypto.getRandomValues(new Uint8Array(16)))
+          .map(function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+        try {
+          sessionStorage.setItem('paypilot_google_state', state);
+          sessionStorage.setItem('paypilot_app_bridge', '1');
+          sessionStorage.setItem('paypilot_pair_poll', poll);
+        } catch (e) {}
+        var p = new URLSearchParams({
+          client_id: clientId,
+          redirect_uri: location.origin,
+          response_type: 'code',
+          scope: 'openid email profile',
+          state: state,
+          prompt: 'select_account',
+          include_granted_scopes: 'true'
+        });
+        window.location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + p.toString();
+      });
+
+      /* ---------- Approve / Deny ---------- */
+      $('btn-approve').addEventListener('click', function () {
+        var btn = $('btn-approve'), deny = $('btn-deny');
+        btn.disabled = true; btn.textContent = 'Approving…'; deny.disabled = true;
+        postJson('/api/v1/auth/pair/claim', { poll: poll }, getToken()).then(function (res) {
+          if (res.body && res.body.success && res.body.data && res.body.data.status === 'approved') {
+            viewApproved(false);
+            return;
+          }
+          var c = res.body && res.body.code;
+          btn.disabled = false; deny.disabled = false; btn.textContent = 'Approve device';
+          if (res.status === 401 || res.status === 403) {
+            clearSession();
+            fail('Session expired — sign in again to approve.');
+            viewLogin();
+          } else if (c === 'PAIR_REJECTED' || c === 'PAIR_NOT_FOUND') {
+            viewExpired();
+          } else {
+            fail((res.body && res.body.message) || 'Approval failed — try again.');
+          }
+        });
+      });
+      $('btn-deny').addEventListener('click', function () {
+        var btn = $('btn-approve'), deny = $('btn-deny');
+        btn.disabled = true; deny.disabled = true; deny.textContent = 'Denying…';
+        postJson('/api/v1/auth/pair/reject', { poll: poll }, getToken()).then(function () {
+          viewDenied();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

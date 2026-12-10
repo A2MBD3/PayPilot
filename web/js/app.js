@@ -341,15 +341,8 @@ function showAppAuthReturn(data, warnMessage) {
     if (card) {
       card.innerHTML = `
         <div class="login-brand">
-          <div class="login-logo" aria-hidden="true">
-            <svg viewBox="0 0 48 48" width="52" height="52" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect width="48" height="48" rx="12" fill="#0B1120"/>
-              <g transform="scale(0.44444)">
-                <path fill="#10B981" d="M54,26L34,34.5v14.1c0,12.9 8.6,25 20,28.4c11.4,-3.4 20,-15.5 20,-28.4V34.5L54,26z"/>
-                <path fill="#0B1120" d="M44,46l24,-6l-8.5,21l-4.5,-8l-8,4l3.4,-7.4z"/>
-                <path stroke="#0B1120" stroke-width="2.6" fill="none" d="M43.5,52.5l6,6l9.5,-11"/>
-              </g>
-            </svg>
+          <div class="login-logo">
+            <img src="/logo.png?v=2026121001" alt="PayPilot logo" width="52" height="52" />
           </div>
           <h1>Signed in</h1>
           <p>Welcome back, ${esc(name)} — returning to the PayPilot app…</p>
@@ -404,15 +397,8 @@ function ensureAppAuthModal() {
     <div class="ppap-backdrop"></div>
     <div class="ppap-card" role="dialog" aria-modal="true" aria-labelledby="ppap-title">
       <button type="button" class="ppap-close" id="ppap-close" aria-label="Close">×</button>
-      <div class="ppap-logo" aria-hidden="true">
-        <svg viewBox="0 0 48 48" width="54" height="54">
-          <rect width="48" height="48" rx="12" fill="#0B1120" stroke="#1E2A44"/>
-          <g transform="scale(0.44444)">
-            <path fill="#10B981" d="M54,26L34,34.5v14.1c0,12.9 8.6,25 20,28.4c11.4,-3.4 20,-15.5 20,-28.4V34.5L54,26z"/>
-            <path fill="#0B1120" d="M44,46l24,-6l-8.5,21l-4.5,-8l-8,4l3.4,-7.4z"/>
-            <path stroke="#0B1120" stroke-width="2.6" fill="none" d="M43.5,52.5l6,6l9.5,-11"/>
-          </g>
-        </svg>
+      <div class="ppap-logo">
+        <img src="/logo.png?v=2026121001" alt="PayPilot logo" width="54" height="54" />
       </div>
       <h2 id="ppap-title">PayPilot</h2>
       <p class="ppap-sub" id="ppap-sub">Connecting to the PayPilot app…</p>
