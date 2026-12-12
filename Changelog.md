@@ -9,6 +9,21 @@
 
 ---
 
+## Backend update — 2026-12-12 · ব্যাকএন্ড পুনরায় লাইভ (v1.29.1) + device presence ফিক্স + self-healing watchdog
+
+### ⚡ ব্যাকএন্ড আবার চালু — আর কখনো নিজে থেকেই ফিরে আসবে
+- ব্যাকএন্ড Node process গতকাল একটা বাইরের SIGTERM-এ বন্ধ হয়ে গিয়েছিল — কেউ auto-restart করত না, ফলে API 502 দিচ্ছিল। রিস্টার্ট করে লাইভ করা হয়েছে।
+- **নতুন self-healing watchdog**: এখন একটা detached লুপ প্রতি ৪৫ সেকেন্ডে port 3010 চেক করে — node মরে গেলে ~১ মিনিটের মধ্যে নিজে থেকেই চালু করে দেয়। লাইভ টেস্টে প্রমাণিত: node kill করার পর ৪০ সেকেন্ডে নিজে থেকে ফিরে এসেছে, কোনো হস্তক্ষেপ ছাড়াই।
+- প্রতিটা start-এ watchdog চালু হয় (duplicate-guarded), node crash/deploy/host-restart — যেকোনো কারণে বন্ধ হলে স্বয়ংক্রিয়ভাবে ফিরে আসে।
+
+### 🔧 ফিক্স: device presence flush এখন সফল হয় (v1.29.1)
+- server.log-এ ধরা পড়েছিল — devices presence flush-এর SQL-এ pg-স্টাইল `$5::timestamptz` cast MariaDB-তে `ER_PARSE_ERROR` দিচ্ছিল; ফলে প্রতিটা flush ব্যর্থ হয়ে device-এর last_seen কখনোই ডাটাবেসে আপডেট হতো না।
+- mysql shim এখন `timestamptz/timestamp/datetime/date` cast-ও strip করে (unit-tested)।
+- **লাইভ প্রমাণ**: restart-এর পর নতুন কোনো parse error নেই; `Presence flush: N dirty device(s) saved` সফলভাবে লগ হচ্ছে; devices row-র last_seen ঠিক ১০-মিনিট flush cycle-এ আপডেট হচ্ছে (07:23:30 → 07:34:09 পর্যবেক্ষিত)।
+- যাচাই: health v1.29.1, owner login, transactions endpoint — সব সবুজ।
+
+---
+
 ## Web update — 2026-12-10 · লগইন পেজ পলিশ — বড় লোগো + কমপ্যাক্ট ফন্ট
 
 ### 🎨 লগইন পেজ (web, `?v=2026121002`)
